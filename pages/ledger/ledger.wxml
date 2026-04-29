@@ -1,0 +1,36 @@
+<view class="safe-page ledger-page">
+  <view class="topbar" style="height: {{navHeight}}px; padding-top: {{statusBarHeight}}px;">
+    <view class="back-button" bindtap="goBack" aria-label="返回">
+      <view class="chevron-left"></view>
+    </view>
+    <view class="topbar-title">我的账本</view>
+    <view></view>
+  </view>
+
+  <scroll-view class="ledger-scroll" style="height: calc(100vh - {{navHeight}}px);" scroll-y scroll-into-view="{{targetAnchor}}">
+    <view wx:if="{{groups.length === 0}}" class="empty-state">
+      <view class="empty-title">还没有已确认账单</view>
+      <view class="empty-desc">确认后的账单会出现在这里。</view>
+      <button class="empty-button" bindtap="goHome">去记一笔</button>
+    </view>
+
+    <view wx:else class="ledger-content">
+      <view class="ledger-pill">已确认账本</view>
+      <block wx:for="{{groups}}" wx:key="dateKey">
+        <view class="date-group">
+          <view class="date-label">{{item.label}}</view>
+          <block wx:for="{{item.bills}}" wx:for-item="bill" wx:key="id">
+            <view id="bill-{{bill.id}}" class="ledger-row {{bill.id === targetId ? 'highlight' : ''}}" data-id="{{bill.id}}" bindtap="openBillDetail">
+              <view class="highlight-anchor" wx:if="{{bill.id === targetId}}"></view>
+              <view class="ledger-main">
+                <view class="ledger-title">{{bill.title}}</view>
+                <view class="ledger-subtitle">{{bill.subtitle}}</view>
+              </view>
+              <view class="ledger-amount {{bill.type === '收入' ? 'income' : 'expense'}}">{{bill.displayAmount}}</view>
+            </view>
+          </block>
+        </view>
+      </block>
+    </view>
+  </scroll-view>
+</view>

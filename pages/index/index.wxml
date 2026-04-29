@@ -1,0 +1,108 @@
+<view class="safe-page home-page">
+  <view class="topbar" style="height: {{navHeight}}px; padding-top: {{statusBarHeight}}px;">
+    <view
+      class="icon-button"
+      style="top: {{navContentTop}}px; height: {{navButtonHeight}}px;"
+      bindtap="openMenu"
+      aria-label="打开菜单"
+    >
+      <view class="hamburger"></view>
+    </view>
+    <view class="topbar-title">AI 记账助手</view>
+  </view>
+
+  <scroll-view class="chat-scroll" style="height: calc(100vh - {{navHeight}}px - 140rpx);" scroll-y scroll-into-view="{{scrollTarget}}">
+    <block wx:for="{{messages}}" wx:key="id">
+      <view id="msg-{{item.id}}" class="message-row {{item.type}}">
+        <view wx:if="{{item.kind === 'text'}}" class="bubble {{item.type}}">{{item.text}}</view>
+        <view wx:elif="{{item.kind === 'bill'}}" class="bill-card chat-card">
+          <view class="bill-card-accent"></view>
+          <view class="bill-card-header">
+            <view>
+              <view class="amount {{item.bill.type === '收入' ? 'income' : 'expense'}}">{{item.bill.displayAmount}}</view>
+              <view class="bill-meta">{{item.bill.type}} · {{item.bill.category}} · {{item.bill.dateLabel}} {{item.bill.timeLabel}}</view>
+            </view>
+            <view class="status-pill {{item.bill.hasMissingAmount ? 'warning' : ''}}">{{item.bill.reviewHint}}</view>
+          </view>
+          <view class="card-line"></view>
+          <view class="card-hint">可从左侧菜单处理或查看最近账单</view>
+        </view>
+      </view>
+    </block>
+  </scroll-view>
+
+  <view class="composer">
+    <view class="input-shell">
+      <input class="composer-input" value="{{inputText}}" placeholder="输入记账内容" bindinput="handleInput" />
+    </view>
+    <view class="voice-button" bindtap="handleVoiceTap" aria-label="语音输入">
+      <view class="mic-icon"></view>
+    </view>
+    <view class="send-button" bindtap="handleSend" aria-label="发送">发送</view>
+  </view>
+  <view wx:if="{{voiceStatus}}" class="voice-status">{{voiceStatus}}</view>
+
+  <view wx:if="{{menuOpen}}" class="drawer-mask" bindtap="closeDrawers"></view>
+
+  <view class="left-drawer {{menuOpen ? 'open' : ''}}" style="padding-top: {{drawerTop}}px;">
+    <view class="drawer-title">AI 记账助手</view>
+    <view class="drawer-section-title">功能入口</view>
+    <view class="drawer-item" bindtap="goConfirm">
+      <view class="drawer-dot"></view>
+      <view>
+        <view class="drawer-label">账单确认</view>
+        <view class="drawer-desc">{{unconfirmedBills.length}} 笔待确认</view>
+      </view>
+    </view>
+    <view class="drawer-item" bindtap="goLedger">
+      <view class="drawer-dot cyan"></view>
+      <view>
+        <view class="drawer-label">我的账本</view>
+        <view class="drawer-desc">查看已确认</view>
+      </view>
+    </view>
+    <view class="drawer-item" bindtap="goStats">
+      <view class="drawer-dot cyan"></view>
+      <view>
+        <view class="drawer-label">统计看板</view>
+        <view class="drawer-desc">本月概览和分类排行</view>
+      </view>
+    </view>
+    <view class="drawer-item" bindtap="goBackup">
+      <view class="drawer-dot"></view>
+      <view>
+        <view class="drawer-label">数据备份</view>
+        <view class="drawer-desc">导出或恢复本地账本</view>
+      </view>
+    </view>
+
+    <view class="recent-panel">
+      <view class="recent-panel-head">
+        <view class="drawer-section-title">最近账单</view>
+        <view class="recent-count">最近 8 笔</view>
+      </view>
+
+      <view class="recent-section">
+        <view class="section-pill">未确认 · {{unconfirmedRecent.length}}</view>
+        <block wx:for="{{unconfirmedRecent}}" wx:key="id">
+          <view class="recent-card" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="tapRecentBill">
+            <view class="recent-title">{{item.title}}</view>
+            <view class="recent-amount {{item.type === '收入' ? 'income' : 'expense'}}">{{item.displayAmount}}</view>
+            <view class="recent-meta">{{item.category}} · {{item.timeLabel}} · 待确认</view>
+          </view>
+        </block>
+      </view>
+
+      <view class="recent-section">
+        <view class="section-pill confirmed">已确认 · {{confirmedRecent.length}}</view>
+        <block wx:for="{{confirmedRecent}}" wx:key="id">
+          <view class="recent-card" data-id="{{item.id}}" data-status="{{item.status}}" bindtap="tapRecentBill">
+            <view class="recent-title">{{item.title}}</view>
+            <view class="recent-amount {{item.type === '收入' ? 'income' : 'expense'}}">{{item.displayAmount}}</view>
+            <view class="recent-meta">{{item.category}} · {{item.timeLabel}} · 已入账</view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </view>
+</view>

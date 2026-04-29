@@ -1,0 +1,1097 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 番茄钟 iOS 原型</title>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      :root {
+        --canvas: #f2f0ea;
+        --phone: #fbfaf6;
+        --ink: #171615;
+        --muted: #77736a;
+        --line: rgba(23, 22, 21, 0.1);
+        --panel: rgba(255, 255, 255, 0.72);
+        --panel-strong: rgba(255, 255, 255, 0.92);
+        --tomato: #df4b37;
+        --tomato-dark: #982f26;
+        --leaf: #417b58;
+        --mint: #cfe5d6;
+        --sky: #b8d8ec;
+        --sun: #f0bc55;
+        --lilac: #c6bddf;
+        --shadow: 0 28px 70px rgba(46, 40, 29, 0.18);
+        --soft-shadow: 0 16px 36px rgba(46, 40, 29, 0.12);
+        font-family:
+          Inter, "Avenir Next", "SF Pro Display", "PingFang SC",
+          "Microsoft YaHei", system-ui, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 18% 12%, rgba(223, 75, 55, 0.22), transparent 30%),
+          radial-gradient(circle at 82% 18%, rgba(65, 123, 88, 0.22), transparent 28%),
+          linear-gradient(135deg, #f7e8dc, #d9e5dd 48%, #e8e2f2);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .stage {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+      }
+
+      .phone {
+        position: relative;
+        width: min(414px, 100%);
+        height: min(896px, calc(100vh - 56px));
+        min-height: 760px;
+        overflow: hidden;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 82% 0%, rgba(240, 188, 85, 0.32), transparent 25%),
+          linear-gradient(180deg, #fffaf1 0%, #f5f0e6 48%, #eef3ed 100%);
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 44px;
+        box-shadow: var(--shadow);
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 10px;
+        left: 50%;
+        z-index: 5;
+        width: 118px;
+        height: 32px;
+        transform: translateX(-50%);
+        background: #171615;
+        border-radius: 999px;
+      }
+
+      .app {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        flex: 0 0 92px;
+        display: grid;
+        grid-template-columns: 44px 1fr 44px;
+        align-items: end;
+        gap: 8px;
+        padding: 0 18px 12px;
+      }
+
+      .icon-btn {
+        width: 42px;
+        height: 42px;
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.62);
+        border: 1px solid rgba(255, 255, 255, 0.74);
+        border-radius: 16px;
+        box-shadow: 0 8px 18px rgba(46, 40, 29, 0.08);
+      }
+
+      .top-title {
+        min-width: 0;
+        text-align: center;
+      }
+
+      .kicker {
+        color: var(--muted);
+        font-size: 12px;
+        font-weight: 760;
+      }
+
+      .title {
+        margin-top: 2px;
+        font-size: 18px;
+        font-weight: 850;
+        letter-spacing: 0;
+      }
+
+      .screen {
+        display: none;
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 0 18px 96px;
+      }
+
+      .screen.active {
+        display: block;
+      }
+
+      .hero-plan {
+        padding: 18px;
+        color: #fffaf2;
+        background:
+          linear-gradient(135deg, rgba(152, 47, 38, 0.94), rgba(223, 75, 55, 0.86)),
+          var(--tomato);
+        border-radius: 28px;
+        box-shadow: var(--soft-shadow);
+      }
+
+      .hero-row,
+      .panel-head,
+      .task-head,
+      .metric-row,
+      .insight-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .hero-plan h1 {
+        max-width: 260px;
+        margin: 10px 0 10px;
+        font-size: 28px;
+        line-height: 1.08;
+        letter-spacing: 0;
+      }
+
+      .ai-pill,
+      .small-pill,
+      .tag {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        min-height: 28px;
+        padding: 5px 10px;
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 780;
+        white-space: nowrap;
+      }
+
+      .ai-pill {
+        color: #fffaf2;
+        background: rgba(255, 255, 255, 0.18);
+        border: 1px solid rgba(255, 255, 255, 0.24);
+      }
+
+      .small-pill {
+        color: var(--tomato-dark);
+        background: rgba(255, 255, 255, 0.76);
+      }
+
+      .goal-box {
+        display: grid;
+        grid-template-columns: 1fr 44px;
+        gap: 8px;
+        margin-top: 14px;
+      }
+
+      .goal-box input {
+        min-width: 0;
+        height: 46px;
+        padding: 0 14px;
+        color: #fffaf2;
+        background: rgba(255, 255, 255, 0.14);
+        border: 1px solid rgba(255, 255, 255, 0.22);
+        border-radius: 16px;
+        outline: 0;
+      }
+
+      .goal-box input::placeholder {
+        color: rgba(255, 250, 242, 0.7);
+      }
+
+      .goal-box button {
+        display: grid;
+        place-items: center;
+        color: var(--tomato-dark);
+        background: #fffaf2;
+        border-radius: 16px;
+      }
+
+      .chip-row {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+        overflow-x: auto;
+        scrollbar-width: none;
+      }
+
+      .chip-row::-webkit-scrollbar {
+        display: none;
+      }
+
+      .chip {
+        flex: 0 0 auto;
+        min-height: 34px;
+        padding: 0 12px;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.74);
+        border-radius: 999px;
+        font-size: 13px;
+        font-weight: 760;
+      }
+
+      .chip.dark {
+        color: #fffaf2;
+        background: rgba(23, 22, 21, 0.18);
+        border-color: rgba(255, 255, 255, 0.22);
+      }
+
+      .panel {
+        margin-top: 14px;
+        padding: 16px;
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 24px;
+        box-shadow: 0 12px 28px rgba(46, 40, 29, 0.08);
+        backdrop-filter: blur(18px);
+      }
+
+      .panel h2 {
+        margin: 0;
+        font-size: 17px;
+        letter-spacing: 0;
+      }
+
+      .panel-sub {
+        margin: 5px 0 0;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.35;
+      }
+
+      .task-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .task-card {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 46px minmax(0, 1fr) 34px;
+        align-items: center;
+        gap: 12px;
+        min-height: 74px;
+        padding: 12px;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.72);
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        border-radius: 20px;
+        text-align: left;
+        transition: 160ms ease;
+      }
+
+      .task-card.active,
+      .task-card:hover {
+        transform: translateY(-1px);
+        border-color: rgba(223, 75, 55, 0.34);
+        box-shadow: 0 14px 28px rgba(223, 75, 55, 0.12);
+      }
+
+      .task-card.done {
+        opacity: 0.62;
+      }
+
+      .task-index {
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        color: #fffaf2;
+        background: var(--leaf);
+        border-radius: 17px;
+        font-weight: 850;
+      }
+
+      .task-card.active .task-index {
+        background: var(--tomato);
+      }
+
+      .task-name {
+        display: block;
+        font-size: 15px;
+        font-weight: 820;
+        line-height: 1.32;
+        overflow-wrap: anywhere;
+      }
+
+      .task-meta {
+        display: block;
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 12px;
+        line-height: 1.35;
+      }
+
+      .task-action {
+        width: 34px;
+        height: 34px;
+        display: grid;
+        place-items: center;
+        color: var(--tomato-dark);
+        background: #f7e7dd;
+        border-radius: 13px;
+      }
+
+      .focus-card {
+        min-height: 442px;
+        padding: 20px 18px 18px;
+        text-align: center;
+        background:
+          radial-gradient(circle at 50% 28%, rgba(223, 75, 55, 0.18), transparent 36%),
+          rgba(255, 255, 255, 0.72);
+      }
+
+      .timer-ring {
+        --progress: 78deg;
+        width: 248px;
+        height: 248px;
+        display: grid;
+        place-items: center;
+        margin: 20px auto 16px;
+        background:
+          conic-gradient(var(--tomato) var(--progress), rgba(23, 22, 21, 0.08) 0),
+          linear-gradient(#fffaf2, #fffaf2);
+        border-radius: 50%;
+        box-shadow: inset 0 0 0 14px rgba(255, 255, 255, 0.72), var(--soft-shadow);
+      }
+
+      .timer-core {
+        width: 188px;
+        height: 188px;
+        display: grid;
+        place-items: center;
+        background:
+          radial-gradient(circle at 50% 20%, rgba(255, 255, 255, 0.78), transparent 42%),
+          linear-gradient(180deg, #fbfaf6, #f1e7d9);
+        border-radius: 50%;
+      }
+
+      .time {
+        font-size: 52px;
+        font-weight: 880;
+        line-height: 1;
+        letter-spacing: 0;
+        font-variant-numeric: tabular-nums;
+      }
+
+      .timer-label {
+        margin-top: 7px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 760;
+      }
+
+      .current-task {
+        margin: 0 auto;
+        max-width: 280px;
+        font-size: 20px;
+        font-weight: 850;
+        line-height: 1.2;
+      }
+
+      .control-row {
+        display: grid;
+        grid-template-columns: 58px 1fr 58px;
+        gap: 10px;
+        margin-top: 18px;
+      }
+
+      .main-control {
+        min-height: 58px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        color: #fffaf2;
+        background: linear-gradient(135deg, var(--tomato-dark), var(--tomato));
+        border-radius: 22px;
+        font-size: 16px;
+        font-weight: 840;
+        box-shadow: 0 18px 34px rgba(223, 75, 55, 0.22);
+      }
+
+      .ghost-control {
+        min-height: 58px;
+        display: grid;
+        place-items: center;
+        color: var(--ink);
+        background: rgba(255, 255, 255, 0.74);
+        border-radius: 20px;
+      }
+
+      .nudge {
+        display: flex;
+        align-items: flex-start;
+        gap: 10px;
+        margin-top: 14px;
+        padding: 13px;
+        color: #263526;
+        background: rgba(207, 229, 214, 0.72);
+        border: 1px solid rgba(65, 123, 88, 0.12);
+        border-radius: 20px;
+        text-align: left;
+        line-height: 1.42;
+        font-size: 13px;
+      }
+
+      .rest-hero {
+        min-height: 306px;
+        display: grid;
+        align-content: center;
+        justify-items: center;
+        padding: 28px 18px;
+        color: #17311f;
+        background:
+          radial-gradient(circle at 50% 42%, rgba(255, 255, 255, 0.74), transparent 34%),
+          linear-gradient(145deg, #cfe5d6, #b8d8ec);
+        border-radius: 30px;
+        text-align: center;
+      }
+
+      .breath {
+        width: 144px;
+        height: 144px;
+        display: grid;
+        place-items: center;
+        color: #fffaf2;
+        background:
+          radial-gradient(circle at 40% 30%, rgba(255, 255, 255, 0.34), transparent 34%),
+          linear-gradient(135deg, var(--leaf), #2f5f74);
+        border-radius: 50%;
+        box-shadow: 0 18px 38px rgba(65, 123, 88, 0.2);
+      }
+
+      .breath.pulse {
+        animation: breathe 4s ease-in-out infinite;
+      }
+
+      @keyframes breathe {
+        0%,
+        100% {
+          transform: scale(0.92);
+        }
+        50% {
+          transform: scale(1.08);
+        }
+      }
+
+      .rest-hero h1 {
+        margin: 18px 0 7px;
+        font-size: 28px;
+        letter-spacing: 0;
+      }
+
+      .rest-hero p {
+        max-width: 260px;
+        margin: 0;
+        color: rgba(23, 49, 31, 0.7);
+        line-height: 1.42;
+      }
+
+      .wide-action {
+        width: 100%;
+        min-height: 54px;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 12px;
+        color: #fffaf2;
+        background: linear-gradient(135deg, var(--leaf), #2f5f74);
+        border-radius: 20px;
+        font-weight: 840;
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .metric {
+        min-height: 118px;
+        padding: 14px;
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 20px;
+      }
+
+      .metric-value {
+        margin-top: 12px;
+        font-size: 32px;
+        font-weight: 880;
+        letter-spacing: 0;
+      }
+
+      .metric-label {
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 760;
+      }
+
+      .bars {
+        display: flex;
+        align-items: end;
+        gap: 8px;
+        height: 128px;
+        margin-top: 16px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.62);
+        border-radius: 20px;
+      }
+
+      .bar {
+        flex: 1;
+        min-width: 0;
+        background: linear-gradient(180deg, var(--tomato), var(--sun));
+        border-radius: 999px 999px 8px 8px;
+      }
+
+      .insight-list {
+        display: grid;
+        gap: 10px;
+        margin-top: 14px;
+      }
+
+      .insight {
+        padding: 13px;
+        background: rgba(255, 255, 255, 0.68);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 18px;
+      }
+
+      .insight-title {
+        font-size: 14px;
+        font-weight: 820;
+      }
+
+      .insight-copy {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 13px;
+        line-height: 1.4;
+      }
+
+      .tabbar {
+        position: absolute;
+        left: 14px;
+        right: 14px;
+        bottom: 14px;
+        z-index: 10;
+        display: grid;
+        grid-template-columns: repeat(4, 1fr);
+        gap: 6px;
+        padding: 8px;
+        background: rgba(255, 255, 255, 0.74);
+        border: 1px solid rgba(255, 255, 255, 0.82);
+        border-radius: 28px;
+        box-shadow: 0 18px 36px rgba(46, 40, 29, 0.16);
+        backdrop-filter: blur(22px);
+      }
+
+      .tab {
+        min-width: 0;
+        height: 58px;
+        display: grid;
+        place-items: center;
+        gap: 3px;
+        color: var(--muted);
+        background: transparent;
+        border-radius: 21px;
+        font-size: 11px;
+        font-weight: 760;
+      }
+
+      .tab.active {
+        color: var(--tomato-dark);
+        background: #fff4eb;
+      }
+
+      .tab i {
+        display: grid;
+        place-items: center;
+      }
+
+      .toast {
+        position: absolute;
+        left: 50%;
+        bottom: 92px;
+        z-index: 12;
+        max-width: 320px;
+        padding: 10px 14px;
+        color: #fffaf2;
+        background: rgba(23, 22, 21, 0.82);
+        border-radius: 999px;
+        font-size: 13px;
+        opacity: 0;
+        transform: translate(-50%, 12px);
+        transition: 180ms ease;
+        pointer-events: none;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      @media (max-width: 520px) {
+        .stage {
+          padding: 0;
+        }
+
+        .phone {
+          width: 100vw;
+          height: 100vh;
+          min-height: 100vh;
+          border: 0;
+          border-radius: 0;
+        }
+
+        .phone::before {
+          top: 8px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="stage">
+      <section class="phone" aria-label="AI 番茄钟 iOS 原型">
+        <div class="app">
+          <header class="topbar">
+            <button class="icon-btn" type="button" data-quick="insights" aria-label="查看洞察">
+              <i data-lucide="sparkles"></i>
+            </button>
+            <div class="top-title">
+              <div class="kicker" id="topKicker">AI PLAN</div>
+              <div class="title" id="topTitle">智能计划</div>
+            </div>
+            <button class="icon-btn" type="button" data-quick="focus" aria-label="开始专注">
+              <i data-lucide="timer"></i>
+            </button>
+          </header>
+
+          <section class="screen active" id="screen-plan" data-title="智能计划" data-kicker="AI PLAN">
+            <div class="hero-plan">
+              <div class="hero-row">
+                <span class="ai-pill"><i data-lucide="wand-sparkles"></i> AI 已拆解</span>
+                <span class="small-pill" id="planCount">4 个番茄</span>
+              </div>
+              <h1>把今天最难的事切成能开始的小块</h1>
+              <div class="goal-box">
+                <input id="goalInput" value="完成产品原型的核心交互" aria-label="今日目标" />
+                <button id="generatePlan" type="button" aria-label="生成计划">
+                  <i data-lucide="arrow-up-right"></i>
+                </button>
+              </div>
+              <div class="chip-row">
+                <button class="chip dark" type="button" data-goal="写完 PRD 第一版">PRD</button>
+                <button class="chip dark" type="button" data-goal="复习算法错题">复习</button>
+                <button class="chip dark" type="button" data-goal="整理发版清单">发版</button>
+                <button class="chip dark" type="button" data-goal="完成产品原型的核心交互">原型</button>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>下一组专注块</h2>
+                  <p class="panel-sub" id="planSummary">先做结构，再做细节，最后留一轮自检。</p>
+                </div>
+                <span class="tag" style="background:#f7e7dd;color:#982f26;">25/5</span>
+              </div>
+              <div class="task-list" id="taskList"></div>
+            </div>
+          </section>
+
+          <section class="screen" id="screen-focus" data-title="专注中" data-kicker="FOCUS">
+            <div class="panel focus-card">
+              <div class="hero-row">
+                <span class="ai-pill" style="background:#f7e7dd;color:#982f26;">
+                  <i data-lucide="brain"></i> 专注护航
+                </span>
+                <span class="tag" style="background:#edf3ee;color:#417b58;" id="roundTag">第 1 轮</span>
+              </div>
+              <div class="timer-ring" id="timerRing">
+                <div class="timer-core">
+                  <div>
+                    <div class="time" id="timeText">25:00</div>
+                    <div class="timer-label" id="timerLabel">准备开始</div>
+                  </div>
+                </div>
+              </div>
+              <h1 class="current-task" id="currentTaskTitle">搭出 4 个核心屏幕</h1>
+              <div class="control-row">
+                <button class="ghost-control" id="resetTimer" type="button" aria-label="重置">
+                  <i data-lucide="rotate-ccw"></i>
+                </button>
+                <button class="main-control" id="toggleTimer" type="button">
+                  <i data-lucide="play"></i>
+                  <span>开始</span>
+                </button>
+                <button class="ghost-control" id="finishRound" type="button" aria-label="完成本轮">
+                  <i data-lucide="check"></i>
+                </button>
+              </div>
+              <div class="nudge">
+                <i data-lucide="message-circle-heart"></i>
+                <span id="focusNudge">AI 建议：先把第一个可点击路径跑通，暂时别抛光视觉细节。</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="screen-rest" data-title="短休息" data-kicker="REST">
+            <div class="rest-hero">
+              <button class="breath" id="breathToggle" type="button" aria-label="呼吸节奏">
+                <i data-lucide="wind" width="42" height="42"></i>
+              </button>
+              <h1 id="restTitle">眼睛离开屏幕</h1>
+              <p id="restCopy">这一轮完成了结构搭建。下一轮只处理一个卡住的细节。</p>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>AI 小复盘</h2>
+                  <p class="panel-sub">刚才的节奏偏稳，适合继续推进。</p>
+                </div>
+                <span class="tag" style="background:#edf3ee;color:#417b58;">5 分钟</span>
+              </div>
+              <div class="chip-row">
+                <button class="chip" type="button" data-rest="喝水，站起来走 20 步">喝水</button>
+                <button class="chip" type="button" data-rest="闭眼，做 3 次深呼吸">闭眼</button>
+                <button class="chip" type="button" data-rest="记下刚才冒出的分心点">记录</button>
+              </div>
+              <button class="wide-action" id="nextRound" type="button">
+                <i data-lucide="skip-forward"></i>
+                继续下一轮
+              </button>
+            </div>
+          </section>
+
+          <section class="screen" id="screen-insights" data-title="专注洞察" data-kicker="INSIGHTS">
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>今日状态</h2>
+                  <p class="panel-sub" id="insightSummary">高质量专注集中在上午，下午更适合轻任务。</p>
+                </div>
+                <span class="tag" style="background:#fff0cd;color:#8a5a12;">今日</span>
+              </div>
+              <div class="metric-grid">
+                <div class="metric">
+                  <div class="metric-row">
+                    <span class="metric-label">完成番茄</span>
+                    <i data-lucide="timer-reset"></i>
+                  </div>
+                  <div class="metric-value" id="doneCount">2</div>
+                </div>
+                <div class="metric">
+                  <div class="metric-row">
+                    <span class="metric-label">深度分钟</span>
+                    <i data-lucide="flame"></i>
+                  </div>
+                  <div class="metric-value" id="deepMinutes">50</div>
+                </div>
+              </div>
+              <div class="bars" aria-label="今日专注趋势">
+                <div class="bar" style="height:42%;"></div>
+                <div class="bar" style="height:74%;"></div>
+                <div class="bar" style="height:58%;"></div>
+                <div class="bar" style="height:88%;"></div>
+                <div class="bar" style="height:51%;"></div>
+                <div class="bar" style="height:68%;"></div>
+              </div>
+            </div>
+
+            <div class="panel">
+              <div class="panel-head">
+                <div>
+                  <h2>AI 调整建议</h2>
+                  <p class="panel-sub">根据完成率和暂停次数生成。</p>
+                </div>
+              </div>
+              <div class="insight-list">
+                <button class="insight" type="button" data-insight="明天第一轮安排最难任务">
+                  <div class="insight-row">
+                    <span class="insight-title">最难任务前置</span>
+                    <i data-lucide="chevron-right"></i>
+                  </div>
+                  <div class="insight-copy">你的第一、二轮更少暂停，适合放高阻力任务。</div>
+                </button>
+                <button class="insight" type="button" data-insight="把任务块缩短到 20 分钟">
+                  <div class="insight-row">
+                    <span class="insight-title">下午缩短时长</span>
+                    <i data-lucide="chevron-right"></i>
+                  </div>
+                  <div class="insight-copy">14:00 后暂停增多，可以换成 20/5 节奏。</div>
+                </button>
+              </div>
+              <button class="wide-action" id="optimizePlan" type="button" style="background:linear-gradient(135deg,#982f26,#df4b37);">
+                <i data-lucide="wand-sparkles"></i>
+                优化下一组计划
+              </button>
+            </div>
+          </section>
+        </div>
+
+        <nav class="tabbar" aria-label="核心屏幕">
+          <button class="tab" type="button" data-screen="focus">
+            <i data-lucide="timer"></i>
+            <span>专注</span>
+          </button>
+          <button class="tab active" type="button" data-screen="plan">
+            <i data-lucide="list-checks"></i>
+            <span>计划</span>
+          </button>
+          <button class="tab" type="button" data-screen="rest">
+            <i data-lucide="coffee"></i>
+            <span>休息</span>
+          </button>
+          <button class="tab" type="button" data-screen="insights">
+            <i data-lucide="chart-no-axes-column"></i>
+            <span>洞察</span>
+          </button>
+        </nav>
+        <div class="toast" id="toast" role="status"></div>
+      </section>
+    </main>
+
+    <script>
+      const state = {
+        activeScreen: "plan",
+        currentTask: 0,
+        completed: 2,
+        round: 1,
+        running: false,
+        secondsLeft: 25 * 60,
+        totalSeconds: 25 * 60,
+        timer: null,
+        tasks: [
+          { title: "搭出 4 个核心屏幕", meta: "25 分钟 · 信息架构", done: false },
+          { title: "串起计划到专注路径", meta: "25 分钟 · 点击流", done: false },
+          { title: "补齐休息和洞察反馈", meta: "25 分钟 · 状态变化", done: false },
+          { title: "检查移动端视觉细节", meta: "25 分钟 · 抛光", done: false },
+        ],
+      };
+
+      const $ = (selector) => document.querySelector(selector);
+      const $$ = (selector) => Array.from(document.querySelectorAll(selector));
+
+      function iconRefresh() {
+        if (window.lucide) {
+          window.lucide.createIcons();
+        }
+      }
+
+      function showToast(message) {
+        const toast = $("#toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        window.clearTimeout(showToast.timeout);
+        showToast.timeout = window.setTimeout(() => toast.classList.remove("show"), 1500);
+      }
+
+      function setScreen(name) {
+        state.activeScreen = name;
+        $$(".screen").forEach((screen) => {
+          screen.classList.toggle("active", screen.id === `screen-${name}`);
+        });
+        $$(".tab").forEach((tab) => {
+          tab.classList.toggle("active", tab.dataset.screen === name);
+        });
+        const active = $(`#screen-${name}`);
+        active.scrollTop = 0;
+        $("#topTitle").textContent = active.dataset.title;
+        $("#topKicker").textContent = active.dataset.kicker;
+      }
+
+      function formatTime(seconds) {
+        const minutes = String(Math.floor(seconds / 60)).padStart(2, "0");
+        const remain = String(seconds % 60).padStart(2, "0");
+        return `${minutes}:${remain}`;
+      }
+
+      function renderTimer() {
+        $("#timeText").textContent = formatTime(state.secondsLeft);
+        const elapsed = state.totalSeconds - state.secondsLeft;
+        const deg = Math.max(0, Math.min(360, (elapsed / state.totalSeconds) * 360));
+        $("#timerRing").style.setProperty("--progress", `${deg}deg`);
+        $("#timerLabel").textContent = state.running ? "保持推进" : "准备开始";
+        $("#toggleTimer").innerHTML = state.running
+          ? '<i data-lucide="pause"></i><span>暂停</span>'
+          : '<i data-lucide="play"></i><span>开始</span>';
+        $("#roundTag").textContent = `第 ${state.round} 轮`;
+        iconRefresh();
+      }
+
+      function renderTasks() {
+        $("#planCount").textContent = `${state.tasks.length} 个番茄`;
+        $("#currentTaskTitle").textContent = state.tasks[state.currentTask]?.title || "自由专注";
+        $("#taskList").innerHTML = state.tasks
+          .map((task, index) => {
+            const active = index === state.currentTask ? " active" : "";
+            const done = task.done ? " done" : "";
+            const icon = task.done ? "check" : "play";
+            return `
+              <button class="task-card${active}${done}" type="button" data-task="${index}">
+                <span class="task-index">${task.done ? "✓" : index + 1}</span>
+                <span>
+                  <span class="task-name">${task.title}</span>
+                  <span class="task-meta">${task.meta}</span>
+                </span>
+                <span class="task-action"><i data-lucide="${icon}"></i></span>
+              </button>
+            `;
+          })
+          .join("");
+        $$(".task-card").forEach((card) => {
+          card.addEventListener("click", () => {
+            state.currentTask = Number(card.dataset.task);
+            renderTasks();
+            setScreen("focus");
+            showToast("已设为当前番茄");
+          });
+        });
+        iconRefresh();
+      }
+
+      function completeRound() {
+        state.running = false;
+        window.clearInterval(state.timer);
+        if (state.tasks[state.currentTask]) {
+          state.tasks[state.currentTask].done = true;
+        }
+        state.completed += 1;
+        state.round += 1;
+        const next = state.tasks.findIndex((task) => !task.done);
+        state.currentTask = next >= 0 ? next : state.currentTask;
+        state.secondsLeft = state.totalSeconds;
+        $("#doneCount").textContent = state.completed;
+        $("#deepMinutes").textContent = state.completed * 25;
+        $("#restTitle").textContent = "这一轮完成了";
+        $("#restCopy").textContent = "AI 已把下一个任务放到队首，休息后继续推进。";
+        $("#focusNudge").textContent = "AI 建议：下一轮只盯住一个结果，不要同时修太多地方。";
+        renderTasks();
+        renderTimer();
+        setScreen("rest");
+        showToast("番茄已完成");
+      }
+
+      function toggleTimer() {
+        state.running = !state.running;
+        window.clearInterval(state.timer);
+        if (state.running) {
+          state.timer = window.setInterval(() => {
+            state.secondsLeft -= 1;
+            if (state.secondsLeft <= 0) {
+              completeRound();
+              return;
+            }
+            renderTimer();
+          }, 1000);
+        }
+        renderTimer();
+      }
+
+      function generatePlan(goal) {
+        const cleanGoal = goal.trim() || "推进今天最重要的任务";
+        const goalMeta = cleanGoal.length > 12 ? `${cleanGoal.slice(0, 12)}...` : cleanGoal;
+        state.tasks = [
+          { title: "定义完成标准", meta: `25 分钟 · ${goalMeta}`, done: false },
+          { title: "先完成最小可交付版本", meta: "25 分钟 · 主路径", done: false },
+          { title: "补齐边界状态和反馈", meta: "25 分钟 · 体验细节", done: false },
+          { title: "复查并记录下一步", meta: "25 分钟 · 收尾", done: false },
+        ];
+        state.currentTask = 0;
+        $("#planSummary").textContent = "AI 已按阻力从高到低排序，第一轮只负责定义完成标准。";
+        renderTasks();
+        showToast("计划已更新");
+      }
+
+      $$(".tab").forEach((tab) => {
+        tab.addEventListener("click", () => setScreen(tab.dataset.screen));
+      });
+
+      $$("[data-quick]").forEach((button) => {
+        button.addEventListener("click", () => setScreen(button.dataset.quick));
+      });
+
+      $$(".chip[data-goal]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          $("#goalInput").value = chip.dataset.goal;
+          generatePlan(chip.dataset.goal);
+        });
+      });
+
+      $("#generatePlan").addEventListener("click", () => generatePlan($("#goalInput").value));
+      $("#toggleTimer").addEventListener("click", toggleTimer);
+      $("#finishRound").addEventListener("click", completeRound);
+      $("#resetTimer").addEventListener("click", () => {
+        state.running = false;
+        window.clearInterval(state.timer);
+        state.secondsLeft = state.totalSeconds;
+        renderTimer();
+        showToast("已重置");
+      });
+
+      $("#breathToggle").addEventListener("click", () => {
+        $("#breathToggle").classList.toggle("pulse");
+        showToast($("#breathToggle").classList.contains("pulse") ? "呼吸节奏已开始" : "呼吸节奏已暂停");
+      });
+
+      $$(".chip[data-rest]").forEach((chip) => {
+        chip.addEventListener("click", () => {
+          $("#restCopy").textContent = chip.dataset.rest;
+          showToast("休息建议已切换");
+        });
+      });
+
+      $("#nextRound").addEventListener("click", () => {
+        setScreen("focus");
+        showToast("下一轮已准备");
+      });
+
+      $$(".insight").forEach((item) => {
+        item.addEventListener("click", () => {
+          $("#insightSummary").textContent = item.dataset.insight;
+          showToast("已应用到建议");
+        });
+      });
+
+      $("#optimizePlan").addEventListener("click", () => {
+        $("#goalInput").value = "按洞察优化下一组任务";
+        generatePlan("按洞察优化下一组任务");
+        setScreen("plan");
+      });
+
+      renderTasks();
+      renderTimer();
+      setScreen("plan");
+      iconRefresh();
+    </script>
+  </body>
+</html>

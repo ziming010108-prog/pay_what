@@ -1,0 +1,85 @@
+<view class="safe-page confirm-page">
+  <view class="topbar" style="height: {{navHeight}}px; padding-top: {{statusBarHeight}}px;">
+    <view class="back-button" bindtap="goBack" aria-label="返回">
+      <view class="chevron-left"></view>
+    </view>
+    <view class="topbar-title">账单确认</view>
+    <view></view>
+  </view>
+
+  <view class="page-head">
+    <view class="page-title">待确认账单</view>
+    <view class="batch-pill">可批量处理</view>
+  </view>
+
+  <scroll-view class="confirm-scroll" style="height: calc(100vh - {{navHeight}}px - 174rpx);" scroll-y scroll-into-view="{{targetAnchor}}">
+    <view wx:if="{{bills.length === 0}}" class="empty-state">
+      <view class="empty-title">暂无待确认账单</view>
+      <view class="empty-desc">回到首页，说一句或打一行开始记账。</view>
+      <button class="empty-button" bindtap="goBack">去记一笔</button>
+    </view>
+
+    <view wx:else class="masonry">
+      <block wx:for="{{bills}}" wx:key="id">
+        <view id="bill-{{item.id}}" class="confirm-card {{item.id === targetId ? 'target' : ''}}">
+          <input
+            class="amount-input {{item.type === '收入' ? 'income' : 'expense'}} {{item.hasMissingAmount ? 'missing' : ''}}"
+            type="text"
+            value="{{item.amountValue}}"
+            placeholder="金额"
+            data-id="{{item.id}}"
+            data-field="amount"
+            bindinput="handleInputField"
+          />
+
+          <picker mode="selector" range="{{types}}" data-id="{{item.id}}" bindchange="handleTypeChange">
+            <view class="status-pill">{{item.type}}</view>
+          </picker>
+
+          <view class="meta-line">
+            <picker mode="selector" range="{{item.categoryOptions}}" data-id="{{item.id}}" bindchange="handleCategoryChange">
+              <view>{{item.metaLabel}}</view>
+            </picker>
+          </view>
+
+          <view class="date-row">
+            <picker mode="date" value="{{item.dateValue}}" data-id="{{item.id}}" bindchange="handleDateChange">
+              <view>{{item.dateValue}}</view>
+            </picker>
+            <picker mode="time" value="{{item.timeValue}}" data-id="{{item.id}}" bindchange="handleTimeChange">
+              <view>{{item.timeValue}}</view>
+            </picker>
+          </view>
+
+          <view class="card-line"></view>
+
+          <input
+            class="merchant-input"
+            value="{{item.merchantLabel}}"
+            placeholder="商户"
+            data-id="{{item.id}}"
+            data-field="merchant"
+            bindinput="handleInputField"
+          />
+
+          <picker mode="selector" range="{{paymentMethods}}" data-id="{{item.id}}" bindchange="handlePaymentChange">
+            <view class="detail-line">{{item.paymentLabel}}</view>
+          </picker>
+
+          <input
+            class="detail-input"
+            value="{{item.noteLabel}}"
+            placeholder="备注"
+            data-id="{{item.id}}"
+            data-field="note"
+            bindinput="handleInputField"
+          />
+
+          <view class="confirm-button" data-id="{{item.id}}" bindtap="handleConfirm">确认</view>
+        </view>
+      </block>
+    </view>
+  </scroll-view>
+
+  <view class="bottom-note">确认后从本页移除，并进入我的账本</view>
+</view>

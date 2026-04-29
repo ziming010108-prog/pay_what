@@ -1,0 +1,26 @@
+<view class="safe-page backup-page">
+  <view class="topbar" style="height: {{navHeight}}px; padding-top: {{statusBarHeight}}px;">
+    <view class="back-button" bindtap="goBack" aria-label="返回">
+      <view class="chevron-left"></view>
+    </view>
+    <view class="topbar-title">数据备份</view>
+    <view></view>
+  </view>
+
+  <scroll-view class="backup-scroll" style="height: calc(100vh - {{navHeight}}px);" scroll-y>
+    <view class="summary-card">
+      <view class="summary-title">本地账本</view>
+      <view class="summary-desc">当前共有 {{billCount}} 笔账单。导出的内容会复制到剪贴板。</view>
+      <view class="button-row">
+        <view class="primary-button" bindtap="exportJSON">导出 JSON</view>
+        <view class="secondary-button" bindtap="exportCSV">导出 CSV</view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-title">恢复 JSON</view>
+      <textarea class="import-box" value="{{importText}}" placeholder="粘贴 JSON 备份内容" bindinput="handleImportInput"></textarea>
+      <view class="danger-button" bindtap="importJSON">恢复并覆盖本地账本</view>
+    </view>
+  </scroll-view>
+</view>

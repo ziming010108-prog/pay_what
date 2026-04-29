@@ -1,0 +1,1066 @@
+<!doctype html>
+<!--
+  Huashu Design prototype · Direction B: stronger AI assistant feel
+
+  Assumptions:
+  - The product remains a WeChat mini program for AI-assisted bookkeeping.
+  - The current Figma prototype is the information architecture baseline:
+    home chat, left drawer, bill confirmation, ledger.
+  - This file is a hi-fi product prototype, not production mini-program code.
+
+  Reasoning:
+  - Direction B keeps the current deep-blue AI identity while reducing visual noise.
+  - The prototype emphasizes a confident assistant workflow: understand, extract, confirm, ledger.
+  - Interaction is intentionally simple: switch views, open drawer, confirm bills, highlight ledger rows.
+
+  Placeholders:
+  - ASR and AI parsing are simulated in local JavaScript.
+  - Charts and backend sync are intentionally omitted from this MVP prototype.
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 记账助手 · Huashu Design 原型 B</title>
+    <style>
+      :root {
+        --void: #231f1a;
+        --night: #40372e;
+        --navy: #384235;
+        --blue: #7d9b74;
+        --sky: #d7c49b;
+        --mist: #f4ead2;
+        --paper: #fffaf0;
+        --ink: #29241d;
+        --muted: #817463;
+        --line: rgba(41, 36, 29, 0.12);
+        --red: #c86a4a;
+        --green: #4f8c67;
+        --glass: rgba(255, 250, 240, 0.72);
+        --panel: rgba(255, 250, 240, 0.92);
+        --shadow: 0 34px 90px rgba(62, 48, 33, 0.24);
+        font-family:
+          Inter, "PingFang SC", "Microsoft YaHei", -apple-system,
+          BlinkMacSystemFont, sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 12% 18%, rgba(200, 106, 74, 0.18), transparent 30%),
+          radial-gradient(circle at 84% 10%, rgba(125, 155, 116, 0.24), transparent 28%),
+          linear-gradient(135deg, #fff7e8 0%, #ead9ba 42%, #6d7463 100%);
+      }
+
+      button,
+      input {
+        font: inherit;
+      }
+
+      button {
+        border: 0;
+        cursor: pointer;
+      }
+
+      .shell {
+        min-height: 100vh;
+        display: grid;
+        grid-template-columns: minmax(300px, 430px) minmax(320px, 520px);
+        gap: 40px;
+        align-items: center;
+        justify-content: center;
+        padding: 36px;
+      }
+
+      .phone {
+        position: relative;
+        width: min(390px, calc(100vw - 32px));
+        height: min(844px, calc(100vh - 48px));
+        min-height: 720px;
+        overflow: hidden;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 28% 18%, rgba(255, 255, 255, 0.78), transparent 26%),
+          linear-gradient(180deg, #fbefd2 0%, #e9d3aa 30%, #9ba585 58%, #38352b 100%);
+        border: 1px solid rgba(255, 250, 240, 0.86);
+        border-radius: 36px;
+        box-shadow: var(--shadow);
+      }
+
+      .phone::before {
+        content: "";
+        position: absolute;
+        top: 14px;
+        left: 50%;
+        z-index: 20;
+        width: 116px;
+        height: 38px;
+        transform: translateX(-50%);
+        background: #221f1a;
+        border-radius: 999px;
+      }
+
+      .status {
+        position: absolute;
+        top: 28px;
+        left: 16px;
+        right: 16px;
+        z-index: 12;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        color: rgba(255, 250, 240, 0.92);
+        font-size: 13px;
+        font-weight: 700;
+      }
+
+      .signal {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        opacity: 0.88;
+      }
+
+      .battery {
+        width: 28px;
+        height: 12px;
+        border: 1px solid rgba(255, 250, 240, 0.84);
+        border-radius: 3px;
+        box-shadow: inset 20px 0 0 rgba(255, 250, 240, 0.74);
+      }
+
+      .topbar {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        z-index: 10;
+        height: 88px;
+        padding: 38px 16px 0;
+        display: grid;
+        grid-template-columns: 44px 1fr 76px;
+        align-items: center;
+        color: var(--ink);
+        background: rgba(255, 242, 213, 0.32);
+        border-bottom: 1px solid rgba(41, 36, 29, 0.12);
+      }
+
+      .title {
+        text-align: center;
+        font-size: 18px;
+        font-weight: 850;
+        letter-spacing: 0;
+      }
+
+      .menu-button,
+      .back-button {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        color: var(--navy);
+        background: transparent;
+      }
+
+      .hamburger,
+      .hamburger::before,
+      .hamburger::after {
+        width: 18px;
+        height: 1.5px;
+        background: currentColor;
+        border-radius: 2px;
+      }
+
+      .hamburger {
+        position: relative;
+      }
+
+      .hamburger::before,
+      .hamburger::after {
+        content: "";
+        position: absolute;
+        left: 0;
+      }
+
+      .hamburger::before {
+        top: -8px;
+      }
+
+      .hamburger::after {
+        top: 8px;
+      }
+
+      .back-icon {
+        width: 13px;
+        height: 13px;
+        border-left: 3px solid currentColor;
+        border-bottom: 3px solid currentColor;
+        transform: rotate(45deg);
+      }
+
+      .capsule {
+        justify-self: end;
+        width: 74px;
+        height: 32px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 9px;
+        color: #fffaf0;
+        background: rgba(41, 36, 29, 0.5);
+        border: 1px solid rgba(255, 250, 240, 0.42);
+        border-radius: 999px;
+      }
+
+      .dot {
+        width: 5px;
+        height: 5px;
+        background: currentColor;
+        border-radius: 50%;
+        box-shadow: 9px 0 0 currentColor, 18px 0 0 currentColor;
+      }
+
+      .circle {
+        width: 17px;
+        height: 17px;
+        border: 3px solid currentColor;
+        border-radius: 50%;
+      }
+
+      .view {
+        position: absolute;
+        inset: 88px 0 0;
+        display: none;
+      }
+
+      .view.active {
+        display: block;
+      }
+
+      .chat {
+        height: calc(100% - 84px);
+        overflow: auto;
+        padding: 26px 18px 120px;
+      }
+
+      .message {
+        max-width: 82%;
+        margin-bottom: 18px;
+        padding: 13px 16px;
+        font-size: 14px;
+        line-height: 1.45;
+        box-shadow: 0 18px 48px rgba(62, 48, 33, 0.12);
+      }
+
+      .message.ai {
+        color: var(--ink);
+        background: rgba(255, 250, 240, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.76);
+        border-radius: 24px 24px 24px 9px;
+      }
+
+      .message.user {
+        margin-left: auto;
+        color: #fffaf0;
+        background: linear-gradient(180deg, rgba(86, 98, 73, 0.98), rgba(125, 155, 116, 0.96));
+        border-radius: 24px 24px 9px 24px;
+      }
+
+      .bill-card {
+        width: min(314px, 100%);
+        margin: 4px 0 22px;
+        padding: 20px 18px 18px;
+        color: var(--ink);
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.76);
+        border-radius: 30px;
+        box-shadow: 0 28px 70px rgba(62, 48, 33, 0.18);
+      }
+
+      .bill-head {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .amount {
+        color: var(--red);
+        font-size: 36px;
+        font-weight: 880;
+        line-height: 1;
+        letter-spacing: 0;
+      }
+
+      .amount.income {
+        color: var(--green);
+      }
+
+      .pill {
+        display: inline-flex;
+        min-height: 26px;
+        align-items: center;
+        justify-content: center;
+        padding: 0 11px;
+        color: var(--navy);
+        background: rgba(244, 234, 210, 0.96);
+        border: 1px solid rgba(125, 155, 116, 0.26);
+        border-radius: 999px;
+        font-size: 11px;
+        font-weight: 800;
+        white-space: nowrap;
+      }
+
+      .meta {
+        margin-top: 9px;
+        color: var(--muted);
+        font-size: 14px;
+        line-height: 1.35;
+      }
+
+      .rule {
+        height: 1px;
+        margin: 14px 0;
+        background: rgba(41, 36, 29, 0.1);
+      }
+
+      .hint-row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .ai-tag {
+        color: var(--ink);
+        font-size: 11px;
+        font-weight: 850;
+      }
+
+      .composer {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 84px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        padding: 13px 16px 20px;
+        background: rgba(35, 31, 26, 0.78);
+        border-top: 1px solid rgba(244, 234, 210, 0.3);
+      }
+
+      .input-shell {
+        flex: 1;
+        min-width: 0;
+        height: 46px;
+        display: flex;
+        align-items: center;
+        padding: 0 15px;
+        color: var(--ink);
+        background: rgba(255, 250, 240, 0.94);
+        border-radius: 999px;
+      }
+
+      .input-shell input {
+        width: 100%;
+        border: 0;
+        outline: 0;
+        color: var(--ink);
+        background: transparent;
+        font-weight: 750;
+      }
+
+      .round-button {
+        flex: 0 0 46px;
+        width: 46px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        color: #f4ead2;
+        background: rgba(35, 31, 26, 0.92);
+        border: 1px solid rgba(244, 234, 210, 0.34);
+        border-radius: 999px;
+      }
+
+      .send {
+        flex: 0 0 58px;
+        width: 58px;
+        height: 46px;
+        color: #fffaf0;
+        background: linear-gradient(180deg, var(--void), var(--blue));
+        border-radius: 999px;
+        font-size: 14px;
+        font-weight: 850;
+      }
+
+      .mic {
+        width: 14px;
+        height: 21px;
+        border: 2px solid currentColor;
+        border-radius: 999px;
+        position: relative;
+      }
+
+      .mic::after {
+        content: "";
+        position: absolute;
+        left: 50%;
+        bottom: -9px;
+        width: 18px;
+        height: 10px;
+        transform: translateX(-50%);
+        border-left: 2px solid currentColor;
+        border-right: 2px solid currentColor;
+        border-bottom: 2px solid currentColor;
+        border-radius: 0 0 999px 999px;
+      }
+
+      .drawer-backdrop {
+        position: absolute;
+        inset: 0;
+        z-index: 18;
+        display: none;
+        background: rgba(244, 234, 210, 0.58);
+      }
+
+      .drawer-backdrop.open {
+        display: block;
+      }
+
+      .drawer {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        left: 0;
+        z-index: 19;
+        width: 67%;
+        transform: translateX(-102%);
+        padding: 72px 18px 24px;
+        color: #fffaf0;
+        background: rgba(35, 31, 26, 0.98);
+        border-right: 1px solid rgba(244, 234, 210, 0.2);
+        box-shadow: 26px 0 80px rgba(35, 31, 26, 0.34);
+        transition: transform 180ms ease;
+      }
+
+      .drawer.open {
+        transform: translateX(0);
+      }
+
+      .drawer-title {
+        padding-bottom: 24px;
+        border-bottom: 1px solid rgba(244, 234, 210, 0.34);
+        font-size: 20px;
+        font-weight: 880;
+      }
+
+      .section-label {
+        margin-top: 18px;
+        color: rgba(255, 250, 240, 0.86);
+        font-size: 12px;
+        font-weight: 850;
+      }
+
+      .nav-card,
+      .recent-card {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 20px 1fr;
+        gap: 12px;
+        align-items: center;
+        margin-top: 12px;
+        padding: 15px 13px;
+        text-align: left;
+        color: #fffaf0;
+        background: rgba(255, 250, 240, 0.1);
+        border: 1px solid rgba(255, 250, 240, 0.14);
+        border-radius: 20px;
+      }
+
+      .nav-card i {
+        width: 13px;
+        height: 13px;
+        background: linear-gradient(180deg, #fffaf0, var(--mist));
+        border-radius: 50%;
+      }
+
+      .nav-card strong {
+        display: block;
+        font-size: 14px;
+      }
+
+      .nav-card span {
+        display: block;
+        margin-top: 5px;
+        color: #d8c8a8;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .drawer-divider {
+        height: 1px;
+        margin: 24px 0 18px;
+        background: rgba(244, 234, 210, 0.44);
+      }
+
+      .drawer-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+      }
+
+      .mini-pill {
+        padding: 5px 9px;
+        color: #fffaf0;
+        background: rgba(244, 234, 210, 0.12);
+        border: 1px solid rgba(244, 234, 210, 0.22);
+        border-radius: 999px;
+        font-size: 10px;
+        font-weight: 800;
+      }
+
+      .recent-card {
+        grid-template-columns: 1fr auto;
+        align-items: start;
+        padding: 14px;
+      }
+
+      .recent-card strong {
+        font-size: 13px;
+      }
+
+      .recent-card b {
+        font-size: 13px;
+      }
+
+      .recent-card span {
+        grid-column: 1 / -1;
+        color: #fffaf0;
+        font-size: 11px;
+        font-weight: 700;
+      }
+
+      .page-pad {
+        height: 100%;
+        overflow: auto;
+        padding: 26px 16px 112px;
+      }
+
+      .screen-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 20px;
+      }
+
+      .screen-head h2 {
+        margin: 0;
+        color: var(--navy);
+        font-size: 15px;
+      }
+
+      .masonry {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 16px;
+        align-items: start;
+      }
+
+      .confirm-card {
+        min-height: 218px;
+        padding: 17px;
+        color: var(--ink);
+        background: rgba(255, 250, 240, 0.92);
+        border: 1px solid rgba(255, 255, 255, 0.78);
+        border-radius: 30px;
+        box-shadow: 0 24px 58px rgba(62, 48, 33, 0.14);
+      }
+
+      .confirm-card:nth-child(2n) {
+        margin-top: 40px;
+      }
+
+      .confirm-card .amount {
+        font-size: 28px;
+      }
+
+      .confirm-card h3 {
+        margin: 15px 0 6px;
+        font-size: 16px;
+      }
+
+      .confirm-card p {
+        margin: 0 0 6px;
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      .confirm {
+        width: 100%;
+        height: 34px;
+        margin-top: 12px;
+        color: #fffaf0;
+        background: linear-gradient(90deg, var(--void), var(--blue));
+        border-radius: 999px;
+        font-weight: 850;
+      }
+
+      .bottom-note {
+        position: absolute;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        min-height: 78px;
+        display: grid;
+        place-items: center;
+        padding: 0 20px;
+        color: var(--ink);
+        text-align: center;
+        background: rgba(255, 250, 240, 0.88);
+        border-top: 1px solid rgba(255, 255, 255, 0.58);
+        border-radius: 28px 28px 0 0;
+        font-size: 14px;
+        font-weight: 850;
+      }
+
+      .ledger-pill {
+        float: right;
+        margin-top: -2px;
+      }
+
+      .date-title {
+        margin: 0 0 16px;
+        color: var(--navy);
+        border-bottom: 3px solid var(--blue);
+        display: inline-block;
+        padding-bottom: 8px;
+        font-size: 15px;
+        font-weight: 850;
+      }
+
+      .ledger-row {
+        position: relative;
+        min-height: 74px;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 14px;
+        align-items: center;
+        padding: 12px 4px 16px;
+        border-bottom: 1px solid rgba(255, 250, 240, 0.46);
+      }
+
+      .ledger-row.highlight {
+        margin: 4px 0 26px;
+        padding: 13px 14px 13px 18px;
+        color: var(--ink);
+        background: rgba(255, 250, 240, 0.94);
+        border: 0;
+        border-radius: 28px;
+        box-shadow: 0 20px 56px rgba(62, 48, 33, 0.13);
+      }
+
+      .ledger-row.highlight::before {
+        content: "";
+        position: absolute;
+        left: -6px;
+        top: 0;
+        width: 4px;
+        height: 100%;
+        background: var(--blue);
+        border-radius: 99px;
+      }
+
+      .ledger-row strong {
+        display: block;
+        font-size: 17px;
+      }
+
+      .ledger-row span {
+        display: block;
+        margin-top: 5px;
+        color: #e9dcc4;
+        font-size: 13px;
+        font-weight: 750;
+      }
+
+      .ledger-row.highlight span {
+        color: var(--muted);
+      }
+
+      .ledger-row b {
+        color: var(--red);
+        font-size: 19px;
+      }
+
+      .notes {
+        align-self: center;
+        color: #fffaf0;
+      }
+
+      .notes h1 {
+        margin: 0 0 14px;
+        color: #fffaf0;
+        font-size: clamp(32px, 5vw, 54px);
+        line-height: 1.02;
+        letter-spacing: 0;
+      }
+
+      .notes p {
+        max-width: 430px;
+        margin: 0 0 22px;
+        color: rgba(255, 250, 240, 0.78);
+        font-size: 16px;
+        line-height: 1.7;
+      }
+
+      .switcher {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 10px;
+      }
+
+      .switcher button {
+        min-height: 42px;
+        padding: 0 15px;
+        color: #fffaf0;
+        background: rgba(255, 250, 240, 0.12);
+        border: 1px solid rgba(255, 250, 240, 0.22);
+        border-radius: 999px;
+        font-weight: 780;
+      }
+
+      .switcher button.active {
+        color: var(--ink);
+        background: var(--mist);
+      }
+
+      .metric-grid {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 10px;
+        margin-top: 28px;
+        max-width: 460px;
+      }
+
+      .metric {
+        padding: 16px 14px;
+        background: rgba(255, 250, 240, 0.12);
+        border: 1px solid rgba(255, 250, 240, 0.18);
+        border-radius: 20px;
+      }
+
+      .metric strong {
+        display: block;
+        font-size: 22px;
+      }
+
+      .metric span {
+        display: block;
+        margin-top: 6px;
+        color: rgba(255, 250, 240, 0.68);
+        font-size: 12px;
+      }
+
+      @media (max-width: 860px) {
+        .shell {
+          grid-template-columns: 1fr;
+          padding: 20px;
+        }
+
+        .notes {
+          order: -1;
+        }
+
+        .phone {
+          margin: 0 auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="shell">
+      <section class="phone" aria-label="AI 记账助手产品原型">
+        <div class="status">
+          <span id="clock">9:41</span>
+          <span class="signal">⌁ <span class="battery"></span></span>
+        </div>
+
+        <div class="topbar">
+          <button class="menu-button" id="menuButton" aria-label="打开菜单">
+            <span class="hamburger"></span>
+          </button>
+          <div class="title" id="screenTitle">AI 记账助手</div>
+          <div class="capsule" aria-hidden="true">
+            <span class="dot"></span>
+            <span class="circle"></span>
+          </div>
+        </div>
+
+        <section class="view active" id="homeView">
+          <div class="chat" id="chat">
+            <div class="message ai">说一句或打一行，我来帮你整理成账单。</div>
+            <div class="message user">今天晚上打车花了 42，用支付宝</div>
+            <div class="message ai">我整理出一笔待确认账单，之后你可以从左侧菜单处理。</div>
+            <article class="bill-card">
+              <div class="bill-head">
+                <div>
+                  <div class="amount">-42.00</div>
+                  <div class="meta">支出 · 交通 · 今天 20:00</div>
+                </div>
+                <span class="pill">待确认</span>
+              </div>
+              <div class="rule"></div>
+              <div class="hint-row">
+                <span>可从左侧菜单处理或查看最近账单</span>
+                <b class="ai-tag">AI 已整理</b>
+              </div>
+            </article>
+          </div>
+
+          <div class="composer">
+            <div class="input-shell">
+              <input id="promptInput" value="Starbucks spent 35" aria-label="输入记账内容" />
+            </div>
+            <button class="round-button" id="voiceButton" aria-label="语音输入">
+              <span class="mic"></span>
+            </button>
+            <button class="send" id="sendButton">发送</button>
+          </div>
+        </section>
+
+        <section class="view" id="confirmView">
+          <div class="page-pad">
+            <div class="screen-head">
+              <h2>待确认账单</h2>
+              <span class="pill">可批量处理</span>
+            </div>
+            <div class="masonry" id="confirmList"></div>
+          </div>
+          <div class="bottom-note">确认后从本页移除，并进入我的账本</div>
+        </section>
+
+        <section class="view" id="ledgerView">
+          <div class="page-pad">
+            <span class="pill ledger-pill">已确认账本</span>
+            <h2 class="date-title">今天</h2>
+            <div id="ledgerToday"></div>
+            <h2 class="date-title" style="margin-top: 30px; color: #eef5f7; border-bottom: 0;">昨天</h2>
+            <div id="ledgerYesterday"></div>
+          </div>
+        </section>
+
+        <div class="drawer-backdrop" id="drawerBackdrop"></div>
+        <aside class="drawer" id="drawer">
+          <div class="drawer-title">AI 记账助手</div>
+          <div class="section-label">功能入口</div>
+          <button class="nav-card" data-target="confirm">
+            <i></i>
+            <span><strong>账单确认</strong><span id="pendingCount">3 笔待确认</span></span>
+          </button>
+          <button class="nav-card" data-target="ledger">
+            <i></i>
+            <span><strong>我的账本</strong><span>查看已确认</span></span>
+          </button>
+
+          <div class="drawer-divider"></div>
+          <div class="drawer-head">
+            <div class="section-label" style="margin: 0;">最近账单</div>
+            <span class="mini-pill">最近 8 笔</span>
+          </div>
+          <div class="section-label">未确认 · <span id="drawerPendingCount">3</span></div>
+          <div id="drawerPending"></div>
+          <div class="section-label">已确认 · <span id="drawerDoneCount">2</span></div>
+          <div id="drawerDone"></div>
+        </aside>
+      </section>
+
+      <aside class="notes">
+        <h1>AI 助手感更强的记账原型</h1>
+        <p>
+          这版保留现有原型的信息结构，但把体验重心放到 AI 已理解、待确认、已入账的状态流转上。左侧菜单是控制中心，确认页是批处理工作台，账本页用于查看结果和定位记录。
+        </p>
+        <div class="switcher" aria-label="原型页面切换">
+          <button class="active" data-screen="home">首页聊天</button>
+          <button data-screen="confirm">账单确认</button>
+          <button data-screen="ledger">我的账本</button>
+          <button data-screen="drawer">打开菜单</button>
+        </div>
+        <div class="metric-grid">
+          <div class="metric">
+            <strong>4</strong>
+            <span>核心页面状态</span>
+          </div>
+          <div class="metric">
+            <strong>3</strong>
+            <span>待确认账单</span>
+          </div>
+          <div class="metric">
+            <strong>2</strong>
+            <span>已入账示例</span>
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <script>
+      const bills = [
+        { id: "taxi-1", title: "打车", amount: -42, category: "交通", payment: "支付宝", note: "从公司回家", day: "今天", time: "20:00", status: "pending" },
+        { id: "meal-1", title: "麦当劳", amount: -36, category: "餐饮", payment: "微信", note: "午餐", day: "今天", time: "12:30", status: "pending" },
+        { id: "shop-1", title: "便利店", amount: -18.5, category: "购物", payment: "未选择", note: "备注", day: "昨天", time: "08:10", status: "pending" },
+        { id: "coffee-1", title: "Starbucks", amount: -35, category: "餐饮", payment: "未选择", note: "", day: "今天", time: "09:40", status: "done" },
+        { id: "metro-1", title: "地铁", amount: -5, category: "交通", payment: "未选择", note: "", day: "昨天", time: "18:20", status: "done" }
+      ];
+
+      const views = {
+        home: document.querySelector("#homeView"),
+        confirm: document.querySelector("#confirmView"),
+        ledger: document.querySelector("#ledgerView")
+      };
+      const title = document.querySelector("#screenTitle");
+      const drawer = document.querySelector("#drawer");
+      const backdrop = document.querySelector("#drawerBackdrop");
+
+      function money(value) {
+        return `${value < 0 ? "-" : "+"}${Math.abs(value).toFixed(2)}`;
+      }
+
+      function closeDrawer() {
+        drawer.classList.remove("open");
+        backdrop.classList.remove("open");
+      }
+
+      function openDrawer() {
+        drawer.classList.add("open");
+        backdrop.classList.add("open");
+      }
+
+      function show(screen) {
+        closeDrawer();
+        Object.entries(views).forEach(([key, node]) => node.classList.toggle("active", key === screen));
+        title.textContent = screen === "home" ? "AI 记账助手" : screen === "confirm" ? "账单确认" : "我的账本";
+        document.querySelectorAll(".switcher button").forEach((button) => {
+          button.classList.toggle("active", button.dataset.screen === screen);
+        });
+      }
+
+      function renderConfirm() {
+        const list = document.querySelector("#confirmList");
+        const pending = bills.filter((bill) => bill.status === "pending");
+        list.innerHTML = pending.map((bill) => `
+          <article class="confirm-card">
+            <div class="amount">${money(bill.amount)}</div>
+            <span class="pill">待确认</span>
+            <div class="meta">${bill.amount < 0 ? "支出" : "收入"} · ${bill.category} · ${bill.day} ${bill.time}</div>
+            <div class="rule"></div>
+            <h3>${bill.title}</h3>
+            <p>${bill.payment}</p>
+            <p style="color: var(--muted);">${bill.note || "备注"}</p>
+            <button class="confirm" data-confirm="${bill.id}">确认</button>
+          </article>
+        `).join("");
+        document.querySelector("#pendingCount").textContent = `${pending.length} 笔待确认`;
+        document.querySelector("#drawerPendingCount").textContent = pending.length;
+      }
+
+      function renderLedger(highlightId = "coffee-1") {
+        const today = bills.filter((bill) => bill.status === "done" && bill.day === "今天");
+        const yesterday = bills.filter((bill) => bill.status === "done" && bill.day !== "今天");
+        const row = (bill) => `
+          <article class="ledger-row ${bill.id === highlightId ? "highlight" : ""}">
+            <div>
+              <strong>${bill.title}</strong>
+              <span>${bill.category} · ${bill.payment} · ${bill.time}</span>
+            </div>
+            <b>${money(bill.amount)}</b>
+          </article>
+        `;
+        document.querySelector("#ledgerToday").innerHTML = today.map(row).join("");
+        document.querySelector("#ledgerYesterday").innerHTML = yesterday.map(row).join("");
+      }
+
+      function renderDrawer() {
+        const pending = bills.filter((bill) => bill.status === "pending").slice(0, 3);
+        const done = bills.filter((bill) => bill.status === "done").slice(0, 3);
+        const card = (bill) => `
+          <button class="recent-card" data-recent="${bill.id}" data-status="${bill.status}">
+            <strong>${bill.title}</strong>
+            <b>${money(bill.amount)}</b>
+            <span>${bill.category} · ${bill.time} · ${bill.status === "pending" ? "待确认" : "已入账"}</span>
+          </button>
+        `;
+        document.querySelector("#drawerPending").innerHTML = pending.map(card).join("");
+        document.querySelector("#drawerDone").innerHTML = done.map(card).join("");
+        document.querySelector("#drawerDoneCount").textContent = done.length;
+      }
+
+      document.querySelector("#menuButton").addEventListener("click", openDrawer);
+      backdrop.addEventListener("click", closeDrawer);
+      document.querySelectorAll("[data-target]").forEach((button) => {
+        button.addEventListener("click", () => show(button.dataset.target));
+      });
+      document.querySelectorAll(".switcher button").forEach((button) => {
+        button.addEventListener("click", () => {
+          if (button.dataset.screen === "drawer") {
+            openDrawer();
+            return;
+          }
+          show(button.dataset.screen);
+        });
+      });
+      document.querySelector("#sendButton").addEventListener("click", () => {
+        const text = document.querySelector("#promptInput").value.trim() || "今天买咖啡 35";
+        const chat = document.querySelector("#chat");
+        chat.insertAdjacentHTML("beforeend", `
+          <div class="message user">${text}</div>
+          <div class="message ai">我整理出一笔新的待确认账单，可以稍后批量处理。</div>
+          <article class="bill-card">
+            <div class="bill-head">
+              <div>
+                <div class="amount">-35.00</div>
+                <div class="meta">支出 · 餐饮 · 今天 21:10</div>
+              </div>
+              <span class="pill">待确认</span>
+            </div>
+            <div class="rule"></div>
+            <div class="hint-row"><span>可从左侧菜单处理或查看最近账单</span><b class="ai-tag">AI 已整理</b></div>
+          </article>
+        `);
+        chat.scrollTop = chat.scrollHeight;
+      });
+      document.querySelector("#confirmList").addEventListener("click", (event) => {
+        const button = event.target.closest("[data-confirm]");
+        if (!button) return;
+        const bill = bills.find((item) => item.id === button.dataset.confirm);
+        if (bill) bill.status = "done";
+        renderConfirm();
+        renderDrawer();
+        renderLedger(bill ? bill.id : "coffee-1");
+        show("ledger");
+      });
+      drawer.addEventListener("click", (event) => {
+        const recent = event.target.closest("[data-recent]");
+        if (!recent) return;
+        if (recent.dataset.status === "pending") show("confirm");
+        else {
+          renderLedger(recent.dataset.recent);
+          show("ledger");
+        }
+      });
+
+      renderConfirm();
+      renderLedger();
+      renderDrawer();
+      document.querySelector("#clock").textContent = new Date().toLocaleTimeString("zh-CN", { hour: "2-digit", minute: "2-digit" });
+    </script>
+  </body>
+</html>

@@ -1,0 +1,17 @@
+{
+  "pages": [
+    "pages/index/index",
+    "pages/confirm/confirm",
+    "pages/ledger/ledger",
+    "pages/bill-detail/bill-detail",
+    "pages/stats/stats",
+    "pages/backup/backup"
+  ],
+  "window": {
+    "navigationStyle": "custom",
+    "backgroundColor": "#FBF6ED",
+    "backgroundTextStyle": "dark"
+  },
+  "style": "v2",
+  "sitemapLocation": "sitemap.json"
+}

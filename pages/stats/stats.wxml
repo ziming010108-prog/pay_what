@@ -1,0 +1,65 @@
+<view class="safe-page stats-page">
+  <view class="topbar" style="height: {{navHeight}}px; padding-top: {{statusBarHeight}}px;">
+    <view class="back-button" bindtap="goBack" aria-label="返回">
+      <view class="chevron-left"></view>
+    </view>
+    <view class="topbar-title">统计看板</view>
+    <view class="backup-link" bindtap="goBackup">备份</view>
+  </view>
+
+  <scroll-view class="stats-scroll" style="height: calc(100vh - {{navHeight}}px);" scroll-y>
+    <view class="summary-card">
+      <view class="summary-head">
+        <view>
+          <view class="section-kicker">本月</view>
+          <view class="summary-title">收支概览</view>
+        </view>
+        <view class="bill-count">{{stats.billCount}} 笔</view>
+      </view>
+      <view class="summary-grid">
+        <view class="summary-item">
+          <view class="summary-label">支出</view>
+          <view class="summary-value expense">{{stats.expense}}</view>
+        </view>
+        <view class="summary-item">
+          <view class="summary-label">收入</view>
+          <view class="summary-value income">{{stats.income}}</view>
+        </view>
+        <view class="summary-item full">
+          <view class="summary-label">结余</view>
+          <view class="summary-value">{{stats.balance}}</view>
+        </view>
+      </view>
+    </view>
+
+    <view class="panel">
+      <view class="panel-title">分类支出</view>
+      <view wx:if="{{ranking.length === 0}}" class="empty-line">本月还没有支出记录</view>
+      <block wx:for="{{ranking}}" wx:key="category">
+        <view class="rank-row">
+          <view class="rank-head">
+            <view class="rank-name">{{item.category}}</view>
+            <view class="rank-amount">{{item.amountLabel}} · {{item.percentLabel}}</view>
+          </view>
+          <view class="rank-track">
+            <view class="rank-bar" style="width: {{item.barWidth}}%;"></view>
+          </view>
+        </view>
+      </block>
+    </view>
+
+    <view class="panel">
+      <view class="panel-title">最近 7 天</view>
+      <view class="trend-grid">
+        <block wx:for="{{trend}}" wx:key="key">
+          <view class="trend-item">
+            <view class="trend-bar-wrap">
+              <view class="trend-bar" style="height: {{item.barWidth}}%;"></view>
+            </view>
+            <view class="trend-label">{{item.label}}</view>
+          </view>
+        </block>
+      </view>
+    </view>
+  </scroll-view>
+</view>

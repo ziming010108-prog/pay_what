@@ -1,0 +1,841 @@
+<!doctype html>
+<!--
+  AI 记账助手本地网页原型
+
+  关联材料：
+  - PRD: ../prd_ai_bookkeeping_assistant.md
+  - 需求池: ../ai_bookkeeping_requirements_pool.md
+  - 界面与交互设计: ../interface_interaction_design.md
+  - Figma 当前原型: https://www.figma.com/design/tpFo2lkQ0pljN9KHDGv2G7
+
+  说明：本文件为早期交互草稿，当前视觉与布局以 Figma 原型为准。
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>AI 记账助手 - 交互草稿</title>
+    <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+    <style>
+      :root {
+        --bg: #060810;
+        --panel: rgba(238, 245, 247, 0.88);
+        --panel-strong: rgba(238, 245, 247, 0.94);
+        --ink: #060810;
+        --muted: #8291B1;
+        --line: rgba(93, 108, 152, 0.14);
+        --brand: #3A84C6;
+        --brand-soft: rgba(214, 251, 252, 0.76);
+        --accent: #C05050;
+        --gold: #B4D2E3;
+        --green: #A0D090;
+        --shadow: 0 22px 68px rgba(30, 39, 90, 0.28);
+        --radius: 22px;
+        font-family:
+          "Avenir Next", "PingFang SC", "Microsoft YaHei", system-ui,
+          sans-serif;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        color: var(--ink);
+        background:
+          radial-gradient(circle at 18% 8%, rgba(180, 210, 227, 0.42), transparent 30%),
+          linear-gradient(135deg, rgba(58, 132, 198, 0.44), transparent 34%),
+          linear-gradient(315deg, rgba(30, 39, 90, 0.96), rgba(6, 8, 16, 1)),
+          var(--bg);
+      }
+
+      button,
+      input,
+      textarea {
+        font: inherit;
+      }
+
+      button {
+        cursor: pointer;
+        border: 0;
+      }
+
+      .stage {
+        min-height: 100vh;
+        display: grid;
+        place-items: center;
+        padding: 28px;
+      }
+
+      .phone {
+        position: relative;
+        width: min(430px, 100%);
+        height: min(860px, calc(100vh - 56px));
+        min-height: 720px;
+        overflow: hidden;
+        background:
+          radial-gradient(circle at 22% 0%, rgba(214, 251, 252, 0.76), transparent 28%),
+          linear-gradient(180deg, #D6FBFC 0%, #3A84C6 34%, #1E275A 58%, #060810 100%);
+        border: 1px solid rgba(214, 251, 252, 0.28);
+        border-radius: 36px;
+        box-shadow: var(--shadow);
+      }
+
+      .app {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+
+      .topbar {
+        height: 68px;
+        flex: 0 0 68px;
+        display: grid;
+        grid-template-columns: 52px 1fr 52px;
+        align-items: center;
+        padding: 8px 14px 0;
+        color: #FFFFFF;
+        background: rgba(6, 8, 16, 0.34);
+        border-bottom: 1px solid rgba(214, 251, 252, 0.24);
+        backdrop-filter: blur(18px);
+      }
+
+      .icon-btn {
+        width: 44px;
+        height: 44px;
+        display: grid;
+        place-items: center;
+        color: #FFFFFF;
+        background: transparent;
+        border-radius: 14px;
+        transition: 150ms ease;
+      }
+
+      .icon-btn:hover {
+        background: rgba(214, 251, 252, 0.12);
+      }
+
+      .title {
+        text-align: center;
+        font-size: 17px;
+        font-weight: 760;
+        letter-spacing: 0;
+      }
+
+      .view {
+        display: none;
+        flex: 1;
+        min-height: 0;
+      }
+
+      .view.active {
+        display: flex;
+      }
+
+      .chat-view {
+        flex-direction: column;
+      }
+
+      .chat-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 18px 18px 14px;
+      }
+
+      .message {
+        max-width: 82%;
+        margin: 0 0 14px;
+        padding: 12px 14px;
+        line-height: 1.45;
+        font-size: 15px;
+        box-shadow: 0 14px 32px rgba(30, 39, 90, 0.14);
+        backdrop-filter: blur(16px);
+      }
+
+      .message.ai {
+        background: rgba(238, 245, 247, 0.84);
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        border-radius: 18px 18px 18px 6px;
+      }
+
+      .message.user {
+        margin-left: auto;
+        color: #FFFFFF;
+        background: linear-gradient(135deg, #1E275A 0%, #3A84C6 72%, #5293C9 100%);
+        border-radius: 18px 18px 6px 18px;
+      }
+
+      .bill-chat-card,
+      .bill-card {
+        background: var(--panel);
+        border: 1px solid rgba(255, 255, 255, 0.74);
+        border-radius: var(--radius);
+        box-shadow: 0 22px 54px rgba(30, 39, 90, 0.18);
+        backdrop-filter: blur(20px);
+      }
+
+      .bill-chat-card {
+        max-width: 82%;
+        padding: 14px;
+        margin: 4px 0 16px;
+      }
+
+      .card-top {
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 12px;
+      }
+
+      .amount {
+        font-size: 34px;
+        font-weight: 820;
+        line-height: 1;
+      }
+
+      .amount.expense {
+        color: var(--accent);
+      }
+
+      .amount.income {
+        color: var(--green);
+      }
+
+      .status {
+        display: inline-flex;
+        min-height: 28px;
+        align-items: center;
+        justify-content: center;
+        padding: 5px 9px;
+        color: var(--brand);
+        background: var(--brand-soft);
+        border: 1px solid rgba(180, 210, 227, 0.24);
+        border-radius: 999px;
+        font-size: 12px;
+        font-weight: 700;
+        white-space: nowrap;
+      }
+
+      .status.done {
+        color: #36486D;
+        background: rgba(160, 208, 144, 0.84);
+      }
+
+      .meta {
+        margin-top: 9px;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .confirm-mini {
+        width: 100%;
+        min-height: 42px;
+        margin-top: 12px;
+        color: #FFFFFF;
+        background: linear-gradient(135deg, #1E275A, #3A84C6);
+        border-radius: 999px;
+        font-weight: 760;
+      }
+
+      .chat-hint {
+        margin-top: 12px;
+        padding-top: 10px;
+        color: var(--muted);
+        border-top: 1px solid var(--line);
+        font-size: 13px;
+      }
+
+      .composer {
+        flex: 0 0 auto;
+        display: grid;
+        grid-template-columns: 1fr 48px 62px;
+        gap: 8px;
+        padding: 12px 14px 18px;
+        background: rgba(6, 8, 16, 0.52);
+        border-top: 1px solid rgba(214, 251, 252, 0.2);
+        backdrop-filter: blur(22px);
+      }
+
+      .composer input {
+        min-width: 0;
+        min-height: 46px;
+        padding: 0 14px;
+        border: 1px solid rgba(255, 255, 255, 0.72);
+        outline: 0;
+        color: #060810;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 999px;
+      }
+
+      .composer input:focus {
+        border-color: rgba(180, 210, 227, 0.72);
+        box-shadow: 0 0 0 3px rgba(180, 210, 227, 0.14);
+      }
+
+      .voice-btn {
+        width: 48px;
+        height: 46px;
+        display: grid;
+        place-items: center;
+        background: rgba(30, 39, 90, 0.94);
+        color: #B4D2E3;
+        border: 1px solid rgba(180, 210, 227, 0.34);
+        border-radius: 999px;
+      }
+
+      .send-btn,
+      .save-btn {
+        min-height: 46px;
+        color: #FFFFFF;
+        background: linear-gradient(135deg, #1E275A 0%, #3A84C6 72%, #5293C9 100%);
+        border-radius: 999px;
+        font-weight: 760;
+      }
+
+      .page {
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .page-body {
+        flex: 1;
+        min-height: 0;
+        overflow: auto;
+        padding: 18px;
+        background: transparent;
+      }
+
+      .section-title {
+        margin: 4px 2px 14px;
+        color: var(--muted);
+        font-size: 14px;
+        font-weight: 760;
+      }
+
+      .bill-card {
+        padding: 18px;
+        margin-bottom: 14px;
+      }
+
+      .bill-grid {
+        display: grid;
+        gap: 10px;
+        margin-top: 18px;
+        padding-top: 16px;
+        border-top: 1px solid var(--line);
+      }
+
+      .field-row {
+        display: grid;
+        grid-template-columns: 78px 1fr;
+        align-items: center;
+        min-height: 38px;
+        padding: 4px 0;
+        color: var(--muted);
+        font-size: 14px;
+      }
+
+      .field-value {
+        justify-self: end;
+        color: var(--ink);
+        font-weight: 650;
+      }
+
+      .editable {
+        border-radius: 10px;
+        padding: 4px 8px;
+        transition: 150ms ease;
+      }
+
+      .editable:hover {
+        background: rgba(180, 210, 227, 0.16);
+      }
+
+      .page-footer {
+        padding: 12px 18px 18px;
+        border-top: 1px solid rgba(214, 251, 252, 0.2);
+        background: rgba(6, 8, 16, 0.52);
+        backdrop-filter: blur(22px);
+      }
+
+      .save-btn {
+        width: 100%;
+      }
+
+      .ledger-group {
+        margin-bottom: 22px;
+      }
+
+      .ledger-date {
+        margin: 0 0 9px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 800;
+      }
+
+      .ledger-item {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 8px 12px;
+        align-items: center;
+        padding: 13px 0;
+        border-bottom: 1px solid rgba(214, 251, 252, 0.28);
+        scroll-margin-top: 18px;
+      }
+
+      .ledger-item.highlight {
+        margin: 0 -10px;
+        padding: 13px 10px;
+        background: rgba(214, 251, 252, 0.9);
+        border: 1px solid rgba(180, 210, 227, 0.48);
+        border-radius: 18px;
+        border-bottom-color: transparent;
+      }
+
+      .ledger-name {
+        font-weight: 760;
+      }
+
+      .ledger-sub {
+        margin-top: 5px;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .ledger-amount {
+        font-size: 17px;
+        font-weight: 820;
+      }
+
+      .drawer-mask {
+        position: absolute;
+        inset: 0;
+        z-index: 20;
+        display: none;
+        background: rgba(6, 8, 16, 0.48);
+        backdrop-filter: blur(8px);
+      }
+
+      .drawer-mask.open {
+        display: block;
+      }
+
+      .drawer {
+        position: absolute;
+        top: 0;
+        bottom: 0;
+        z-index: 30;
+        width: 82%;
+        max-width: 350px;
+        color: #EEF5F7;
+        background:
+          radial-gradient(circle at 24% 0%, rgba(180, 210, 227, 0.18), transparent 34%),
+          linear-gradient(180deg, rgba(30, 39, 90, 0.98), rgba(6, 8, 16, 0.98));
+        box-shadow: var(--shadow);
+        transition: transform 260ms ease;
+        backdrop-filter: blur(24px);
+      }
+
+      .drawer.left {
+        left: 0;
+        transform: translateX(-102%);
+      }
+
+      .drawer.right {
+        right: 0;
+        transform: translateX(102%);
+      }
+
+      .drawer.open {
+        transform: translateX(0);
+      }
+
+      .drawer-head {
+        height: 68px;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 16px 0;
+        border-bottom: 1px solid rgba(214, 251, 252, 0.18);
+      }
+
+      .drawer-title {
+        font-size: 17px;
+        font-weight: 820;
+      }
+
+      .menu-list {
+        padding: 16px;
+      }
+
+      .menu-item {
+        width: 100%;
+        min-height: 54px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 0 12px;
+        color: #EEF5F7;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 18px;
+        font-weight: 760;
+        text-align: left;
+      }
+
+      .menu-item:hover {
+        background: rgba(180, 210, 227, 0.14);
+      }
+
+      .recent-body {
+        height: calc(100% - 68px);
+        overflow: auto;
+        padding: 16px;
+      }
+
+      .recent-label {
+        margin: 4px 0 8px;
+        color: var(--muted);
+        font-size: 13px;
+        font-weight: 820;
+      }
+
+      .recent-item {
+        width: 100%;
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 4px 10px;
+        padding: 12px;
+        margin-bottom: 8px;
+        color: var(--ink);
+        color: #EEF5F7;
+        background: rgba(255, 255, 255, 0.1);
+        border: 1px solid rgba(255, 255, 255, 0.14);
+        border-radius: 18px;
+        text-align: left;
+      }
+
+      .recent-item:hover {
+        border-color: rgba(180, 210, 227, 0.42);
+      }
+
+      .recent-main {
+        font-weight: 760;
+      }
+
+      .recent-sub {
+        grid-column: 1 / -1;
+        color: var(--muted);
+        font-size: 13px;
+      }
+
+      .toast {
+        position: absolute;
+        left: 50%;
+        bottom: 92px;
+        z-index: 40;
+        transform: translate(-50%, 20px);
+        opacity: 0;
+        pointer-events: none;
+        padding: 10px 14px;
+        color: #FFFFFF;
+        background: rgba(6, 8, 16, 0.9);
+        border-radius: 999px;
+        font-size: 13px;
+        transition: 220ms ease;
+      }
+
+      .toast.show {
+        opacity: 1;
+        transform: translate(-50%, 0);
+      }
+
+      @media (max-width: 520px) {
+        .stage {
+          padding: 0;
+        }
+
+        .phone {
+          width: 100%;
+          height: 100vh;
+          min-height: 100vh;
+          border: 0;
+          border-radius: 0;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div class="stage">
+      <div class="phone">
+        <div class="app">
+          <header class="topbar" id="mainTopbar">
+            <button class="icon-btn" id="menuBtn" aria-label="打开菜单">
+              <i data-lucide="menu"></i>
+            </button>
+            <div class="title" id="pageTitle">AI 记账助手</div>
+            <button class="icon-btn" id="historyBtn" aria-label="打开历史账单">
+              <i data-lucide="history"></i>
+            </button>
+          </header>
+
+          <main class="view chat-view active" id="chatView">
+            <section class="chat-body" id="chatBody">
+              <div class="message ai">说一句或打一行，我来帮你整理成账单。</div>
+              <div class="message user">今天中午麦当劳花了 36，用微信</div>
+              <div class="message ai">我整理出一笔待确认账单，之后你可以从侧边栏处理。</div>
+              <article class="bill-chat-card">
+                <div class="card-top">
+                  <div>
+                    <div class="amount expense">-36.00</div>
+                    <div class="meta">支出 · 餐饮 · 今天 12:30</div>
+                  </div>
+                  <span class="status">待确认</span>
+                </div>
+                <div class="chat-hint">可从菜单或历史账单侧边栏处理</div>
+              </article>
+            </section>
+
+            <footer class="composer">
+              <input id="chatInput" value="Starbucks spent 35" aria-label="记账输入" />
+              <button class="voice-btn" id="voiceBtn" aria-label="语音输入">
+                <i data-lucide="mic"></i>
+              </button>
+              <button class="send-btn" id="sendBtn">发送</button>
+            </footer>
+          </main>
+
+          <main class="view page" id="confirmView">
+            <section class="page-body">
+              <div class="section-title">待确认账单</div>
+              <article class="bill-card" id="confirmCard">
+                <div class="card-top">
+                  <div>
+                    <div class="amount expense editable" id="confirmAmount">-36.00</div>
+                    <div class="meta">
+                      <span class="editable">支出</span> ·
+                      <span class="editable">餐饮</span> ·
+                      <span class="editable">今天 12:30</span>
+                    </div>
+                  </div>
+                  <span class="status">待确认</span>
+                </div>
+                <div class="bill-grid">
+                  <div class="field-row">
+                    <span>商户</span>
+                    <span class="field-value editable">麦当劳</span>
+                  </div>
+                  <div class="field-row">
+                    <span>支付方式</span>
+                    <span class="field-value editable">微信</span>
+                  </div>
+                  <div class="field-row">
+                    <span>备注</span>
+                    <span class="field-value editable">午餐</span>
+                  </div>
+                </div>
+              </article>
+            </section>
+            <footer class="page-footer">
+              <button class="save-btn" id="saveBtn">确认保存到我的账本</button>
+            </footer>
+          </main>
+
+          <main class="view page" id="ledgerView">
+            <section class="page-body" id="ledgerBody">
+              <div class="ledger-group">
+                <p class="ledger-date">今天</p>
+                <article class="ledger-item" id="ledger-mcd">
+                  <div>
+                    <div class="ledger-name">麦当劳</div>
+                    <div class="ledger-sub">餐饮 · 微信 · 12:30</div>
+                  </div>
+                  <div class="ledger-amount amount expense">-36.00</div>
+                </article>
+                <article class="ledger-item" id="ledger-coffee">
+                  <div>
+                    <div class="ledger-name">Starbucks</div>
+                    <div class="ledger-sub">餐饮 · 未选择 · 09:40</div>
+                  </div>
+                  <div class="ledger-amount amount expense">-35.00</div>
+                </article>
+              </div>
+              <div class="ledger-group">
+                <p class="ledger-date">昨天</p>
+                <article class="ledger-item" id="ledger-metro">
+                  <div>
+                    <div class="ledger-name">地铁</div>
+                    <div class="ledger-sub">交通 · 未选择 · 18:20</div>
+                  </div>
+                  <div class="ledger-amount amount expense">-5.00</div>
+                </article>
+              </div>
+            </section>
+          </main>
+        </div>
+
+        <div class="drawer-mask" id="drawerMask"></div>
+
+        <aside class="drawer left" id="menuDrawer" aria-label="菜单侧边栏">
+          <div class="drawer-head">
+            <div class="drawer-title">AI 记账助手</div>
+            <button class="icon-btn" data-close-drawer aria-label="关闭菜单">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <nav class="menu-list">
+            <button class="menu-item" data-nav="confirm">
+              <i data-lucide="receipt-text"></i>
+              <span>账单确认</span>
+            </button>
+            <button class="menu-item" data-nav="ledger">
+              <i data-lucide="book-open-text"></i>
+              <span>我的账本</span>
+            </button>
+          </nav>
+        </aside>
+
+        <aside class="drawer right" id="historyDrawer" aria-label="最近账单侧边栏">
+          <div class="drawer-head">
+            <div class="drawer-title">最近 8 笔账单</div>
+            <button class="icon-btn" data-close-drawer aria-label="关闭历史账单">
+              <i data-lucide="x"></i>
+            </button>
+          </div>
+          <div class="recent-body">
+            <div class="recent-label">未确认</div>
+            <button class="recent-item" data-open-confirm="u1">
+              <span class="recent-main">麦当劳</span>
+              <span class="ledger-amount amount expense">-36.00</span>
+              <span class="recent-sub">餐饮 · 今天 12:30 · 待确认</span>
+            </button>
+            <button class="recent-item" data-open-confirm="u2">
+              <span class="recent-main">便利店</span>
+              <span class="ledger-amount amount expense">-18.50</span>
+              <span class="recent-sub">购物 · 今天 08:10 · 待确认</span>
+            </button>
+
+            <div class="recent-label" style="margin-top: 18px">已确认</div>
+            <button class="recent-item" data-open-ledger="ledger-coffee">
+              <span class="recent-main">Starbucks</span>
+              <span class="ledger-amount amount expense">-35.00</span>
+              <span class="recent-sub">餐饮 · 今天 09:40 · 已入账</span>
+            </button>
+            <button class="recent-item" data-open-ledger="ledger-metro">
+              <span class="recent-main">地铁</span>
+              <span class="ledger-amount amount expense">-5.00</span>
+              <span class="recent-sub">交通 · 昨天 18:20 · 已入账</span>
+            </button>
+          </div>
+        </aside>
+
+        <div class="toast" id="toast">已保存到我的账本</div>
+      </div>
+    </div>
+
+    <script>
+      const views = {
+        chat: document.getElementById("chatView"),
+        confirm: document.getElementById("confirmView"),
+        ledger: document.getElementById("ledgerView"),
+      };
+      const pageTitle = document.getElementById("pageTitle");
+      const menuBtn = document.getElementById("menuBtn");
+      const historyBtn = document.getElementById("historyBtn");
+      const menuDrawer = document.getElementById("menuDrawer");
+      const historyDrawer = document.getElementById("historyDrawer");
+      const drawerMask = document.getElementById("drawerMask");
+      const toast = document.getElementById("toast");
+
+      function setPage(page) {
+        Object.values(views).forEach((view) => view.classList.remove("active"));
+        views[page].classList.add("active");
+        pageTitle.textContent =
+          page === "chat" ? "AI 记账助手" : page === "confirm" ? "账单确认" : "我的账本";
+        menuBtn.innerHTML =
+          page === "chat" ? '<i data-lucide="menu"></i>' : '<i data-lucide="chevron-left"></i>';
+        historyBtn.style.visibility = page === "chat" ? "visible" : "hidden";
+        closeDrawers();
+        lucide.createIcons();
+      }
+
+      function openDrawer(drawer) {
+        drawerMask.classList.add("open");
+        drawer.classList.add("open");
+      }
+
+      function closeDrawers() {
+        drawerMask.classList.remove("open");
+        menuDrawer.classList.remove("open");
+        historyDrawer.classList.remove("open");
+      }
+
+      function showToast(message) {
+        toast.textContent = message;
+        toast.classList.add("show");
+        setTimeout(() => toast.classList.remove("show"), 1500);
+      }
+
+      function highlightLedger(id) {
+        setPage("ledger");
+        requestAnimationFrame(() => {
+          document.querySelectorAll(".ledger-item").forEach((item) => {
+            item.classList.remove("highlight");
+          });
+          const target = document.getElementById(id);
+          if (target) {
+            target.classList.add("highlight");
+            target.scrollIntoView({ block: "center", behavior: "smooth" });
+          }
+        });
+      }
+
+      menuBtn.addEventListener("click", () => {
+        const activePage = Object.keys(views).find((key) => views[key].classList.contains("active"));
+        if (activePage === "chat") openDrawer(menuDrawer);
+        else setPage("chat");
+      });
+
+      historyBtn.addEventListener("click", () => openDrawer(historyDrawer));
+      drawerMask.addEventListener("click", closeDrawers);
+      document.querySelectorAll("[data-close-drawer]").forEach((btn) => {
+        btn.addEventListener("click", closeDrawers);
+      });
+
+      document.querySelectorAll("[data-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => setPage(btn.dataset.nav));
+      });
+
+      document.querySelectorAll("[data-open-confirm]").forEach((btn) => {
+        btn.addEventListener("click", () => setPage("confirm"));
+      });
+
+      document.querySelectorAll("[data-open-ledger]").forEach((btn) => {
+        btn.addEventListener("click", () => highlightLedger(btn.dataset.openLedger));
+      });
+
+      document.getElementById("voiceBtn").addEventListener("click", () => {
+        document.getElementById("chatInput").value = "今天晚上打车花了 42";
+        showToast("语音已识别，文字已回填");
+      });
+
+      document.getElementById("sendBtn").addEventListener("click", () => {
+        showToast("已生成一笔未确认账单");
+      });
+
+      document.getElementById("saveBtn").addEventListener("click", () => {
+        showToast("已保存到我的账本");
+        setTimeout(() => highlightLedger("ledger-mcd"), 450);
+      });
+
+      document.querySelectorAll(".editable").forEach((field) => {
+        field.addEventListener("click", () => showToast("字段编辑入口"));
+      });
+
+      lucide.createIcons();
+    </script>
+  </body>
+</html>

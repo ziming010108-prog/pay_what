@@ -1,0 +1,65 @@
+<view class="safe-page detail-page">
+  <view class="topbar" style="height: {{navHeight}}px; padding-top: {{statusBarHeight}}px;">
+    <view class="back-button" bindtap="goBack" aria-label="返回">
+      <view class="chevron-left"></view>
+    </view>
+    <view class="topbar-title">账单详情</view>
+    <view></view>
+  </view>
+
+  <view wx:if="{{!bill}}" class="empty-state">
+    <view class="empty-title">账单不存在</view>
+    <view class="empty-desc">可能已经被删除或备份恢复覆盖。</view>
+  </view>
+
+  <view wx:else class="detail-card">
+    <view class="field-label">金额</view>
+    <input class="amount-input {{bill.type === '收入' ? 'income' : 'expense'}}" value="{{bill.amountValue}}" type="text" data-field="amount" bindinput="handleInput" />
+
+    <view class="field-grid">
+      <view class="field-block">
+        <view class="field-label">类型</view>
+        <picker mode="selector" range="{{types}}" bindchange="handleTypeChange">
+          <view class="field-value">{{bill.type}}</view>
+        </picker>
+      </view>
+      <view class="field-block">
+        <view class="field-label">分类</view>
+        <picker mode="selector" range="{{bill.categoryOptions}}" bindchange="handleCategoryChange">
+          <view class="field-value">{{bill.category}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="field-grid">
+      <view class="field-block">
+        <view class="field-label">日期</view>
+        <picker mode="date" value="{{bill.dateValue}}" bindchange="handleDateChange">
+          <view class="field-value">{{bill.dateValue}}</view>
+        </picker>
+      </view>
+      <view class="field-block">
+        <view class="field-label">时间</view>
+        <picker mode="time" value="{{bill.timeValue}}" bindchange="handleTimeChange">
+          <view class="field-value">{{bill.timeValue}}</view>
+        </picker>
+      </view>
+    </view>
+
+    <view class="field-label">商户</view>
+    <input class="text-input" value="{{bill.merchant}}" placeholder="商户" data-field="merchant" bindinput="handleInput" />
+
+    <view class="field-label">支付方式</view>
+    <picker mode="selector" range="{{paymentMethods}}" bindchange="handlePaymentChange">
+      <view class="field-value full">{{bill.paymentLabel}}</view>
+    </picker>
+
+    <view class="field-label">备注</view>
+    <input class="text-input" value="{{bill.note}}" placeholder="备注" data-field="note" bindinput="handleInput" />
+
+    <view class="field-label">原始输入</view>
+    <view class="original-text">{{bill.original_text || "无"}}</view>
+
+    <view class="delete-button" bindtap="handleDelete">删除账单</view>
+  </view>
+</view>

@@ -1,0 +1,12 @@
+{
+  "name": "ai-bookkeeping-mini-program",
+  "version": "0.1.0",
+  "private": true,
+  "description": "AI chat-based bookkeeping WeChat Mini Program MVP",
+  "scripts": {
+    "test": "node --test",
+    "asr-server": "node server/index.js",
+    "asr-live": "node scripts/qwen-asr-live.js",
+    "check": "node --check app.js && node --check utils/categories.js && node --check utils/format.js && node --check utils/parser.js && node --check utils/bill-store.js && node --check utils/nav.js && node --check utils/service-config.js && node --check utils/ai-client.js && node --check utils/asr-client.js && node --check utils/bill-analytics.js && node --check utils/bill-export.js && node --check server/env.js && node --check server/index.js && node --check server/multipart.js && node --check server/asr/local.js && node --check server/asr/aliyun-nls.js && node --check server/asr/qwen3-asr-flash.js && node --check scripts/qwen-asr-live.js && node --check pages/index/index.js && node --check pages/confirm/confirm.js && node --check pages/ledger/ledger.js && node --check pages/bill-detail/bill-detail.js && node --check pages/stats/stats.js && node --check pages/backup/backup.js"
+  }
+}
