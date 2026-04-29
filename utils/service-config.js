@@ -1,5 +1,5 @@
 const SERVICE_CONFIG = {
-  baseUrl: "http://192.168.1.102:8787",
+  baseUrl: "http://192.168.1.103:8787",
   parsePath: "/parse",
   transcribePath: "/transcribe",
   timeout: 15000

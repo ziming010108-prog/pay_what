@@ -1,6 +1,7 @@
 require("./env").loadLocalEnv();
 
 const http = require("node:http");
+const { parseBillText } = require("../utils/parser");
 const { transcribeLocalDemo } = require("./asr/local");
 const { transcribeAliyunNls } = require("./asr/aliyun-nls");
 const { transcribeQwen3AsrFlash } = require("./asr/qwen3-asr-flash");
@@ -58,10 +59,36 @@ function parseAudioRequest(body, contentType) {
   };
 }
 
+function parseJSONBody(body) {
+  if (!body || body.length === 0) return {};
+  return JSON.parse(body.toString("utf8"));
+}
+
 function getDefaultProvider() {
   if (process.env.ASR_PROVIDER) return process.env.ASR_PROVIDER;
   if (process.env.DASHSCOPE_API_KEY) return "qwen3-asr-flash";
   return "local";
+}
+
+async function handleParse(request, response) {
+  const body = await readBody(request);
+  const payload = parseJSONBody(body);
+  const text = String(payload.text || "").trim();
+
+  if (!text) {
+    sendJSON(response, 400, {
+      error: "缺少 text 字段"
+    });
+    return;
+  }
+
+  const now = payload.now ? new Date(payload.now) : new Date();
+  const bill = parseBillText(text, Number.isNaN(now.getTime()) ? new Date() : now);
+  sendJSON(response, 200, {
+    source: "server-local-parser",
+    bill,
+    bills: [bill]
+  });
 }
 
 async function handleTranscribe(request, response) {
@@ -119,6 +146,11 @@ function createServer() {
         return;
       }
 
+      if (request.method === "POST" && url.pathname === "/parse") {
+        await handleParse(request, response);
+        return;
+      }
+
       sendJSON(response, 404, { error: "Not found" });
     } catch (error) {
       sendJSON(response, 500, {
@@ -136,5 +168,6 @@ if (require.main === module) {
 
 module.exports = {
   createServer,
-  parseAudioRequest
+  parseAudioRequest,
+  parseJSONBody
 };

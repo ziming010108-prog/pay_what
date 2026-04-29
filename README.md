@@ -24,9 +24,11 @@
 - 数据备份：支持 JSON / CSV 复制导出，支持 JSON 恢复覆盖本地账本。
 - 本地存储：使用 `wx` storage 保存账单。
 
-## 后端接口占位
+## 后端接口
 
-默认 `utils/service-config.js` 的 `baseUrl` 为空，小程序会自动使用本地解析和演示转写。接入后端时可在代码中设置 `baseUrl`，或通过 `wx.setStorageSync("ai_bookkeeping_service_config", { baseUrl: "https://your-api.example.com" })` 写入配置。
+默认 `utils/service-config.js` 的 `baseUrl` 指向当前本机局域网后端 `http://192.168.1.103:8787`。小程序会优先请求后端 `/parse` 和 `/transcribe`，未配置或失败时回退到本地解析和演示转写。
+
+如果本机 IP 变化，可在代码中更新 `baseUrl`，或通过 `wx.setStorageSync("ai_bookkeeping_service_config", { baseUrl: "https://your-api.example.com" })` 写入配置。
 
 ### AI 解析接口
 
@@ -101,14 +103,14 @@ npm run asr-live -- ./fixtures/voice.mp3
 默认服务地址：
 
 ```text
-http://localhost:8787/transcribe
+http://192.168.1.103:8787
 ```
 
 小程序端把 `baseUrl` 配置成后端地址即可：
 
 ```js
 wx.setStorageSync("ai_bookkeeping_service_config", {
-  baseUrl: "http://localhost:8787"
+  baseUrl: "http://192.168.1.103:8787"
 });
 ```
 
